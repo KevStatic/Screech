@@ -19,6 +19,7 @@ import ByteCandle from '../components/ByteCandle';
 import CrtFrame from '../components/CrtFrame';
 import ToggleCluster from '../components/ToggleCluster';
 import ModeSwitch from '../components/ModeSwitch';
+import PossessionControl from '../components/PossessionControl';
 import SeanceControl from '../components/SeanceControl';
 import ScreechKey from '../components/ScreechKey';
 import TarotCard from '../components/TarotCard';
@@ -612,6 +613,10 @@ export default function Speak({
           <SeanceControl
             disabled={state.transmitting}
             onClick={() => dispatch({ type: 'openSeanceHost' })}
+          />
+          <PossessionControl
+            disabled={state.listening || state.transmitting}
+            onClick={() => dispatch({ type: 'openPossession' })}
           />
           <ScreechKey hold={hold} disabled={!canSend} />
         </div>

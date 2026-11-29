@@ -14,6 +14,7 @@ import OuijaBoard from '../components/OuijaBoard';
 export const LABEL_SKIP = 'Skip the spelling';
 export const LABEL_BACK_LISTEN = 'Back to Listen';
 export const LABEL_BACK_SPEAK = 'Back to Speak';
+export const LABEL_REPLY = 'Reply';
 /** Spelling display refresh. 12 characters per second needs a step at least every 83 ms. */
 const TICK_MS = 40;
 const UNIT_SEPARATOR = '\u001f';
@@ -34,9 +35,11 @@ export function revealValue(payload: Payload): string {
 }
 export interface RevealProps {
   readonly flow: Pick<FlowApi, 'state' | 'dispatch'>;
+  /** Called when the Reply control is tapped (text payloads only). Wired in App. */
+  readonly onReply?: () => void;
 }
 /** Screen 5: the spirits spell the message, then the action card appears. */
-export default function Reveal({ flow }: RevealProps): ReactElement {
+export default function Reveal({ flow, onReply }: RevealProps): ReactElement {
   const { state, dispatch } = flow;
   const { reduced } = useMotion();
   const payload = state.received?.packet.payload ?? null;
@@ -117,6 +120,16 @@ export default function Reveal({ flow }: RevealProps): ReactElement {
         ) : null}
         {finished && payload !== null ? <ActionCard payload={payload} /> : null}
         <div className="col" style={{ marginTop: 'auto' }}>
+          {payload?.type === 'text' ? (
+            <button
+              type="button"
+              className="btn hit"
+              data-testid="reveal-reply"
+              onClick={() => onReply?.()}
+            >
+              {LABEL_REPLY}
+            </button>
+          ) : null}
           <button
             type="button"
             className="btn hit"

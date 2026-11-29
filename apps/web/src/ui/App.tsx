@@ -13,6 +13,7 @@ import HuntComplete from './screens/HuntComplete';
 import HuntReveal from './screens/HuntReveal';
 import HuntSetup from './screens/HuntSetup';
 import Listen from './screens/Listen';
+import Possession from './screens/possession/Possession';
 import Reveal from './screens/Reveal';
 import Screeching from './screens/Screeching';
 import Sealed from './screens/Sealed';
@@ -88,7 +89,15 @@ export default function App(): ReactElement {
     case 'listen':
       return <Listen flow={flow} audio={audio} />;
     case 'reveal':
-      return <Reveal flow={flow} />;
+      return (
+        <Reveal
+          flow={flow}
+          onReply={() => {
+            draft.update((previous) => ({ ...previous, selected: 'text', text: '' }));
+            flow.dispatch({ type: 'replyFromReveal' });
+          }}
+        />
+      );
     case 'garbled':
       return <Garbled flow={flow} />;
     case 'sealed':
@@ -101,5 +110,7 @@ export default function App(): ReactElement {
       return <HuntComplete flow={flow} audio={audio} />;
     case 'seance-host':
       return <SeanceHost onLeave={() => flow.dispatch({ type: 'closeSeanceHost' })} />;
+    case 'possession':
+      return <Possession onLeave={() => flow.dispatch({ type: 'closePossession' })} />;
   }
 }

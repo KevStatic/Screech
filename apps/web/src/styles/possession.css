@@ -1,0 +1,330 @@
+/* Possession screens: start, table and end.
+   Phosphor green for seals and fragments. Blood red only for the meter, the laugh line,
+   the lost-answer line and POSSESSED. Bone white for body text. No gradients, no emoji.
+   Import from main.tsx after seance.css. */
+
+.possession-screen,
+.possession-table,
+.possession-end {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* ---- Start ---- */
+
+.possession-level {
+  flex: 1 1 0;
+  min-width: 96px;
+  min-height: var(--hit);
+}
+
+.possession-level-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.possession-qr {
+  align-items: center;
+}
+
+/* ---- Table ---- */
+
+.possession-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  letter-spacing: 2px;
+  line-height: 1.1;
+  color: var(--phosphor);
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 6px rgba(57, 255, 122, 0.6);
+}
+
+.possession-leave {
+  min-width: var(--hit);
+  min-height: var(--hit);
+}
+
+.possession-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 120px;
+}
+
+.possession-status p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.possession-speaker {
+  font-family: var(--font-ui);
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: 3px;
+  color: var(--phosphor);
+}
+
+.possession-round,
+.possession-countdown {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--bone);
+}
+
+.possession-countdown {
+  margin: 0;
+  color: var(--green-2);
+}
+
+.possession-name-line {
+  font-family: var(--font-ui);
+  font-size: 28px;
+  color: var(--bone);
+}
+
+.possession-laugh,
+.possession-lost {
+  font-family: var(--font-ui);
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: var(--blood-2);
+}
+
+.possession-penalty,
+.possession-note {
+  font-family: var(--font-note);
+  font-size: var(--fs-small);
+  color: var(--bone);
+}
+
+.possession-hint {
+  font-family: var(--font-note);
+  font-size: var(--fs-body);
+  color: var(--bone);
+}
+
+.possession-hint-value {
+  color: var(--bone);
+}
+
+/* Seals: phosphor green. A broken seal is outlined and dim, with text that says so. */
+.possession-seal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.possession-seal {
+  flex: 1 1 100px;
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--pad);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--bg);
+  background: var(--phosphor);
+  border: 1px solid var(--phosphor);
+  border-radius: var(--radius);
+}
+
+.possession-seal.is-broken {
+  color: var(--green-2);
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border);
+  text-decoration: line-through;
+}
+
+/* Fragments of the demon's name. */
+.possession-fragment-row {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  font-family: var(--font-ui);
+}
+
+.possession-fragment {
+  min-width: 44px;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  font-size: 44px;
+  line-height: 1;
+  color: var(--phosphor);
+  border-bottom: 2px solid var(--phosphor);
+  text-shadow: 0 0 6px rgba(57, 255, 122, 0.6);
+}
+
+.possession-fragment.is-hidden {
+  color: var(--green-2);
+  border-bottom-color: var(--border);
+  text-shadow: none;
+}
+
+.possession-fragment-row.is-reveal-order {
+  gap: 6px;
+}
+
+/* Meter: blood red. Filled steps are solid, empty ones are outlines, and the text names the count. */
+.possession-meter-steps {
+  display: flex;
+  gap: var(--gap);
+}
+
+.possession-step {
+  flex: 1 1 0;
+  height: 20px;
+  border: 1px solid var(--blood);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.possession-step.is-filled {
+  background: var(--blood);
+}
+
+.possession-meter-text {
+  margin: 8px 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--blood-2);
+}
+
+/* ---- End ---- */
+
+.possession-end-hero {
+  align-items: center;
+  text-align: center;
+  margin-top: var(--pad);
+}
+
+.possession-end-result {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 48px;
+  letter-spacing: 3px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.possession-end-result.is-won {
+  color: var(--phosphor);
+  text-shadow: 0 0 8px rgba(57, 255, 122, 0.6);
+}
+
+.possession-end-result.is-lost {
+  color: var(--blood);
+}
+
+.possession-end-demon {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 36px;
+  letter-spacing: 3px;
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+
+.possession-end-number {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--green-2);
+}
+
+.possession-end-times {
+  align-items: center;
+  text-align: center;
+}
+
+.possession-end-times p {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--bone);
+}
+
+.possession-end-penalty {
+  font-family: var(--font-note);
+  font-size: var(--fs-small);
+}
+
+.possession-end-new-best {
+  color: var(--phosphor);
+}
+
+/* Won: the screen calms. One slow fade to steady green, once. */
+.possession-end.is-won[data-animation="calming"] {
+  animation: possession-calm 2.4s ease-out 1 both;
+}
+
+/* Lost: one short horizontal jitter on the word, 1.2 s long, once. No opacity change, so no flash. */
+.possession-end-glitch {
+  animation: possession-glitch 1.2s steps(1, end) 1;
+}
+
+@keyframes possession-calm {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+@keyframes possession-glitch {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+/* ---- Motion off ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  .possession-end.is-won[data-animation="calming"],
+  .possession-end-glitch,
+  .possession-end-calming {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+[data-reduced-motion="true"] .possession-end.is-won[data-animation="calming"],
+[data-reduced-motion="true"] .possession-end-glitch,
+[data-reduced-motion="true"] .possession-end-calming {
+  animation: none;
+  transform: none;
+  opacity: 1;
+}
+
+/* ---- Width: no horizontal scroll from 390 px to 1440 px ---- */
+
+@media (min-width: 900px) {
+  .possession-title {
+    font-size: 56px;
+  }
+
+  .possession-end-result {
+    font-size: 72px;
+  }
+
+  .possession-speaker {
+    font-size: 56px;
+  }
+}

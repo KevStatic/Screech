@@ -61,6 +61,7 @@ export interface SeanceHostDeps {
   readonly playWaveform: (ctx: AudioContext, wave: Float32Array) => PlaybackHandle;
   readonly wake: WakeController;
   readonly now: () => number;
+  readonly rollingCode: (secret: Uint8Array, windowNumber: number) => Promise<string>;
   readonly random: () => number;
   readonly transmitVolume: number;
   readonly setTimeout: (fn: () => void, ms: number) => TimerHandle;
@@ -150,6 +151,7 @@ function defaultDeps(): SeanceHostDeps {
     playWaveform,
     wake: createWakeController(),
     now: () => Date.now(),
+    rollingCode,
     random: () => Math.random(),
     transmitVolume: TRANSMIT_VOLUME,
     setTimeout: (fn, ms) => setTimeout(fn, ms),
@@ -434,7 +436,7 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
         // A fresh packet each screech, from the corrected window's code (12.3).
         let code: string;
         try {
-          code = await rollingCode(secret, windowNumber(correctedNowSeconds(offsetRef.current, deps.now())));
+          code = await deps.rollingCode(secret, windowNumber(correctedNowSeconds(offsetRef.current, deps.now())));
         } catch {
           setScreechError(SECRET_MESSAGE);
           dispatch({ type: 'screechSkipped', now: deps.now(), random: deps.random() });

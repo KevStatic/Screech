@@ -13,7 +13,8 @@ export type Screen =
   | 'hunt-setup'
   | 'hunt-reveal'
   | 'hunt-complete'
-  | 'seance-host';
+  | 'seance-host'
+  | 'possession';
 export type MicStatus =
   | 'unprobed'
   | 'granted'
@@ -60,6 +61,9 @@ export type FlowEvent =
   | { readonly type: 'closeHuntSetup' }
   | { readonly type: 'openSeanceHost' }
   | { readonly type: 'closeSeanceHost' }
+  | { readonly type: 'openPossession' }
+  | { readonly type: 'closePossession' }
+  | { readonly type: 'replyFromReveal' }
   | { readonly type: 'huntReceived'; readonly intake: HuntNavIntake }
   | { readonly type: 'huntRevealDone' }
   | { readonly type: 'huntBack'; readonly target: 'speak' | 'listen' }
@@ -218,6 +222,19 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     case 'closeSeanceHost':
       if (state.screen !== 'seance-host') return state;
       return { ...state, screen: state.huntReturn, notice: null };
+
+    case 'openPossession':
+      if (state.screen !== 'awaken' && state.screen !== 'speak') return state;
+      if (state.transmitting || state.listening) return state;
+      return { ...state, screen: 'possession', huntReturn: state.screen, wakePending: false, notice: null };
+
+    case 'closePossession':
+      if (state.screen !== 'possession') return state;
+      return { ...state, screen: state.huntReturn, notice: null };
+
+    case 'replyFromReveal':
+      if (state.screen !== 'reveal') return state;
+      return { ...state, screen: 'speak', listening: false, received: null, notice: null };
 
     case 'huntReceived': {
       const base = { ...state, listening: false, received: null, hunt: event.intake, notice: null };

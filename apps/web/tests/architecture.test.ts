@@ -216,6 +216,41 @@ describe('architecture', () => {
     });
   });
 
+  describe('possession logic', () => {
+    function stripComments(source: string): string {
+      return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+    }
+
+    const possessionFiles = walk(LOGIC).filter((f) => /^possession-[^/]*\.ts$/.test(f.slice(f.lastIndexOf('/') + 1)));
+    const AMBIENT = /\blocalStorage\b|\bDate\.now\b|\bMath\.random\b|\bperformance\.now\b/;
+
+    it('finds the possession modules it is meant to guard', () => {
+      expect(possessionFiles.length).toBeGreaterThan(0);
+    });
+
+    it('possession-*.ts import no React and mention no Web Audio name', () => {
+      const offenders: string[] = [];
+      for (const file of possessionFiles) {
+        const source = stripComments(readFileSync(file, 'utf8'));
+        for (const spec of specifiers(source)) {
+          if (/^react(-dom)?(\/|$)/.test(spec)) offenders.push(`${rel(file)} imports "${spec}"`);
+        }
+        const api = BROWSER_AUDIO_API.exec(source);
+        if (api !== null) offenders.push(`${rel(file)} mentions browser audio API "${api[0]}"`);
+      }
+      expect(offenders).toEqual([]);
+    });
+
+    it('possession-*.ts reference no bare localStorage, Date.now, Math.random or performance.now', () => {
+      const offenders: string[] = [];
+      for (const file of possessionFiles) {
+        const m = AMBIENT.exec(stripComments(readFileSync(file, 'utf8')));
+        if (m !== null) offenders.push(`${rel(file)} uses "${m[0]}"`);
+      }
+      expect(offenders).toEqual([]);
+    });
+  });
+
   it('package.json pins ggwave to 0.4.0 and @screech/core to workspace:*', () => {
     const pkg = JSON.parse(readFileSync(join(WEB_ROOT, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>;

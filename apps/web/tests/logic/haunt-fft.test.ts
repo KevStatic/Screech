@@ -126,7 +126,8 @@ describe('haunt-fft properties', () => {
         fc.array(fc.double({ min: -1, max: 1, noNaN: true }), { minLength: 8, maxLength: 600 }),
         fc.constantFrom(44100, 48000),
         (arr, rate) => {
-          fc.pre(arr.some((v) => Math.abs(v) > 1e-3));
+          // The Hann window is zero at both ends, so only interior samples count as signal.
+          fc.pre(arr.slice(1, -1).some((v) => Math.abs(v) > 1e-3));
           const oob = outOfBandRatio(arr, rate, 3000);
           const full = bandShare(arr, rate, 0, rate / 2);
           const peak = peakBandShare(arr, rate, 10);

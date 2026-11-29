@@ -20,14 +20,17 @@ export interface QuietInputs {
   readonly playbackRunning: boolean;
   /** True while a Ghost Hunt beacon is playing. Defaults to false. */
   readonly beaconActive?: boolean;
+  /** True during a Possession decode pause. Forces not-quiet even with the mic open. Defaults to false. */
+  readonly decodePaused?: boolean;
 }
 
 /**
  * Quiet while listening, sending, capturing or playing a transmission, or
  * while a hunt beacon plays. The hunt-setup, hunt-reveal and hunt-complete
- * screens are not quiet on their own.
+ * screens are not quiet on their own. A Possession decode pause overrides all of it.
  */
 export function quietState(i: QuietInputs): boolean {
+  if (i.decodePaused) return false;
   return (
     i.screen === 'listen' ||
     i.screen === 'screeching' ||

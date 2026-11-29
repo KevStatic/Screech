@@ -45,6 +45,7 @@ function setup(stored: Record<string, unknown> | null): Rig {
   let pollCount = 0;
   const ctx = { state: 'running', sampleRate: 48000 } as unknown as AudioContext;
   injected.deps = {
+    rollingCode: (_secret: Uint8Array, w: number) => Promise.resolve(String(w % 1_000_000).padStart(6, '0')),
     fetch: (_url: string, init?: { method?: string }) => {
       if ((init?.method ?? 'GET') === 'GET') pollCount += 1;
       return Promise.resolve(

@@ -38,6 +38,33 @@ describe('quietState', () => {
   });
 });
 
+describe('quietState decodePaused exception', () => {
+  const screens = ['speak', 'listen', 'screeching', 'reveal', 'hunt-setup', 'hunt-reveal', 'hunt-complete'] as const;
+  const bools = [false, true] as const;
+
+  it('forces not-quiet with an open capture (Req 14.3)', () => {
+    expect(
+      quietState({ screen: 'listen', captureActive: true, playbackRunning: false, decodePaused: true }),
+    ).toBe(false);
+    expect(
+      quietState({ screen: 'speak', captureActive: true, playbackRunning: false, decodePaused: true }),
+    ).toBe(false);
+  });
+
+  it('leaves every existing input combination unchanged when decodePaused is false or absent (Req 14.4)', () => {
+    for (const screen of screens)
+      for (const captureActive of bools)
+        for (const playbackRunning of bools)
+          for (const beaconActive of bools) {
+            const expected =
+              screen === 'listen' || screen === 'screeching' || captureActive || playbackRunning || beaconActive;
+            const i = { screen, captureActive, playbackRunning, beaconActive };
+            expect(quietState(i)).toBe(expected);
+            expect(quietState({ ...i, decodePaused: false })).toBe(expected);
+          }
+  });
+});
+
 describe('decideOneShot', () => {
   it('refuses at 29 ms and accepts at 30 ms', () => {
     const first = decideOneShot({}, 'card-flip', 100);
