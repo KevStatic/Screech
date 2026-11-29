@@ -14,6 +14,11 @@ export const LABEL_STARTING = 'Opening...';
 export const LABEL_DOWNLOAD = 'Download attendance (CSV)';
 export const TEXT_ENDED = 'The séance has ended';
 export const TEXT_SCREECHING = 'SCREECHING';
+export const LABEL_CLOSE_CIRCLE = 'CLOSE THE CIRCLE';
+export const LABEL_OPEN_CIRCLE = 'OPEN THE CIRCLE';
+export const LABEL_SCREECH_ONCE = 'Screech once';
+export const TEXT_CLOSE_NOTE = "Stops screeching. Latecomers can't join.";
+export const TEXT_CIRCLE_CLOSED = 'Circle closed. Nobody new can join.';
 
 /** "1 soul present" or "N souls present". */
 export function soulsText(count: number): string {
@@ -94,6 +99,43 @@ function DownloadControl({ host }: { host: SeanceHostView }): ReactElement {
   );
 }
 
+function CircleControls({ host }: { host: SeanceHostView }): ReactElement {
+  const noteId = useId();
+  if (!host.circleClosed) {
+    return (
+      <div className="seance-circle-controls">
+        <button
+          type="button"
+          className="btn secondary hit"
+          data-testid="seance-close-circle"
+          aria-describedby={noteId}
+          onClick={host.closeCircle}
+        >
+          {LABEL_CLOSE_CIRCLE}
+        </button>
+        <p id={noteId} className="seance-circle-note" data-testid="seance-close-note">
+          {TEXT_CLOSE_NOTE}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="seance-circle-controls">
+      <button type="button" className="btn hit" data-testid="seance-open-circle" onClick={host.openCircle}>
+        {LABEL_OPEN_CIRCLE}
+      </button>
+      <button
+        type="button"
+        className="btn secondary hit"
+        data-testid="seance-screech-once"
+        disabled={host.screeching}
+        onClick={host.screechOnce}
+      >
+        {LABEL_SCREECH_ONCE}
+      </button>
+    </div>
+  );
+}
 function RoomDisplay({ host, onLeave }: { host: SeanceHostView; onLeave: () => void }): ReactElement {
   const holdDescId = useId();
   const progress = host.ending ? 0 : Math.max(0, Math.min(1, host.endHold.progress));
@@ -109,7 +151,7 @@ function RoomDisplay({ host, onLeave }: { host: SeanceHostView; onLeave: () => v
           <ExorciseToggle />
         </div>
       </div>
-      <h1 id="seance-room-title" className="seance-title" data-testid="seance-title">
+      <h1 id="seance-room-title" className="seance-title seance-room-title" data-testid="seance-title">
         {host.title}
       </h1>
 
@@ -135,7 +177,10 @@ function RoomDisplay({ host, onLeave }: { host: SeanceHostView; onLeave: () => v
           <span className="beacon-screeching fx-pulse" data-testid="seance-screeching">
             {TEXT_SCREECHING}
           </span>
-        ) : (
+        ) : null}
+        {host.circleClosed ? (
+          <span data-testid="seance-closed">{TEXT_CIRCLE_CLOSED}</span>
+        ) : host.screeching ? null : (
           <span data-testid="seance-countdown">{status}</span>
         )}
       </div>
@@ -166,8 +211,8 @@ function RoomDisplay({ host, onLeave }: { host: SeanceHostView; onLeave: () => v
         </p>
       ) : null}
 
+      <CircleControls host={host} />
       <DownloadControl host={host} />
-
       <button
         type="button"
         className="hit screech-key"

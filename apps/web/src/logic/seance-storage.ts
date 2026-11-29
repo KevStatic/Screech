@@ -21,6 +21,8 @@ export interface HostRecord {
   readonly sessionId: string;
   readonly title: string;
   readonly hostSecret: string;
+  /** True while the host has closed the circle. Absent means open, so a new séance starts open. */
+  readonly closed?: boolean;
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -36,7 +38,7 @@ export function parseHostRecord(text: unknown): HostRecord | null {
     const obj = raw as Record<string, unknown>;
     const { sessionId, title, hostSecret } = obj;
     if (!isNonEmptyString(sessionId) || typeof title !== 'string' || !isNonEmptyString(hostSecret)) return null;
-    return { sessionId, title, hostSecret };
+    return obj['closed'] === true ? { sessionId, title, hostSecret, closed: true } : { sessionId, title, hostSecret };
   } catch {
     return null;
   }
@@ -67,11 +69,10 @@ export function createHostRecordStore(session: StorageLike | null): HostRecordSt
       return memory;
     },
     save(record) {
-      const clean: HostRecord = {
-        sessionId: record.sessionId,
-        title: record.title,
-        hostSecret: record.hostSecret,
-      };
+      const clean: HostRecord =
+        record.closed === true
+          ? { sessionId: record.sessionId, title: record.title, hostSecret: record.hostSecret, closed: true }
+          : { sessionId: record.sessionId, title: record.title, hostSecret: record.hostSecret };
       memory = clean;
       if (session === null) return { persisted: false };
       try {

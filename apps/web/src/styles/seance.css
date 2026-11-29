@@ -168,6 +168,33 @@
 }
 
 /* ---- Room display ---- */
+/* The Title has its own row. A long Title wraps onto more lines inside the column and never
+   runs under the circle: the top candle's flame and name stand up to about 12% of the circle
+   width above the circle box, so the circle gets that much room (a percentage margin is
+   measured against the screen width, which is never smaller than the circle). */
+.seance-room-title {
+  flex: none;
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-bottom: var(--gap);
+}
+.seance-room .seance-circle {
+  margin-top: 14%;
+}
+.seance-circle-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.seance-circle-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--green-2);
+}
 
 .seance-souls {
   font-family: var(--font-ui);

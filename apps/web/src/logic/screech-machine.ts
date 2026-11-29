@@ -8,6 +8,14 @@ import { screechInterval } from './screech-schedule';
 export type ScreechState =
   | { readonly kind: 'stopped' }
   | {
+      /**
+       * The host closed the circle: no timed screech starts. A screech that is already
+       * playing finishes. Only a 'once' event can ask for one more.
+       */
+      readonly kind: 'closed';
+      readonly playing: boolean;
+    }
+  | {
       readonly kind: 'running';
       readonly nextDueAt: number;
       readonly playing: boolean;
@@ -21,6 +29,9 @@ export type ScreechEvent =
   | { readonly type: 'screechSkipped'; readonly now: number; readonly random: number }
   | { readonly type: 'screechEnded'; readonly now: number }
   | { readonly type: 'contextFailed' }
+  | { readonly type: 'close' }
+  | { readonly type: 'open'; readonly now: number }
+  | { readonly type: 'once' }
   | { readonly type: 'stop' };
 
 export type ScreechCommand = 'screech' | null;
@@ -44,9 +55,14 @@ export function screechStep(state: ScreechState, event: ScreechEvent): ScreechSt
     return { state, command: null };
   }
 
+  if (state.kind === 'closed') return closedStep(state, event);
   switch (event.type) {
     case 'start':
+    case 'open':
+    case 'once':
       return { state, command: null };
+    case 'close':
+      return { state: { kind: 'closed', playing: state.playing }, command: null };
     case 'stop':
       return { state: SCREECH_STOPPED, command: null };
     case 'tick':
@@ -79,5 +95,31 @@ export function screechStep(state: ScreechState, event: ScreechEvent): ScreechSt
     case 'contextFailed':
       // Audio blocked: nothing is playing, but the loop keeps running and retries when due.
       return { state: { ...state, playing: false }, command: null };
+  }
+}
+function closedStep(state: Extract<ScreechState, { kind: 'closed' }>, event: ScreechEvent): ScreechStep {
+  switch (event.type) {
+    case 'stop':
+      return { state: SCREECH_STOPPED, command: null };
+    case 'open':
+      // The first screech is due at once, so the next tick starts it (unless one is still playing).
+      return {
+        state: { kind: 'running', nextDueAt: event.now, playing: state.playing },
+        command: null,
+      };
+    case 'once':
+      // Exactly one screech, and never while one is playing. The state stays closed.
+      return { state, command: state.playing ? null : 'screech' };
+    case 'screechStarted':
+      return { state: { kind: 'closed', playing: true }, command: null };
+    case 'screechSkipped':
+    case 'screechEnded':
+    case 'contextFailed':
+      return { state: { kind: 'closed', playing: false }, command: null };
+    case 'start':
+    case 'close':
+    case 'tick':
+    case 'visible':
+      return { state, command: null };
   }
 }

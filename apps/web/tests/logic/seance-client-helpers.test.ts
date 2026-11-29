@@ -122,6 +122,14 @@ describe('seance-storage', () => {
     expect(store.load()).toBeNull();
   });
 
+  it('host store keeps the closed circle across a reload, and a plain record is open', () => {
+    const session = fakeStorage();
+    createHostRecordStore(session).save({ ...record, closed: true });
+    expect(createHostRecordStore(session).load()).toEqual({ ...record, closed: true });
+    createHostRecordStore(session).save({ ...record });
+    expect(createHostRecordStore(session).load()?.closed).toBeUndefined();
+    expect(parseHostRecord(JSON.stringify({ ...record, closed: 'yes' }))?.closed).toBeUndefined();
+  });
   it('host store ignores invalid JSON in storage', () => {
     const store = createHostRecordStore(fakeStorage({ [HOST_KEY]: '{oops' }));
     expect(store.load()).toBeNull();

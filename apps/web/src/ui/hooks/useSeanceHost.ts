@@ -92,6 +92,8 @@ export interface SeanceHostView {
   /** 11.8 message while polls are failing, else null. */
   readonly pollError: string | null;
   readonly screeching: boolean;
+  /** True while the host has closed the circle: no timed screech, latecomers cannot join. */
+  readonly circleClosed: boolean;
   readonly countdownSeconds: number;
   readonly wake: WakeStatus;
   /** True when the laptop may sleep (12.11). */
@@ -108,6 +110,12 @@ export interface SeanceHostView {
   /** Call from the "silent laptop" tap. */
   readonly wakeSound: () => void;
   readonly download: () => void;
+  /** Stops the Screech_Loop. A screech that is playing finishes. Saved with the séance. */
+  readonly closeCircle: () => void;
+  /** Starts the Screech_Loop again; the first screech is due at once. */
+  readonly openCircle: () => void;
+  /** While closed: one screech with a fresh Rolling_Code, then closed again. Ignored while one is playing. */
+  readonly screechOnce: () => void;
 }
 
 const NO_CHECKINS: readonly HostCheckIn[] = [];
@@ -214,6 +222,7 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
   const [finalCount, setFinalCount] = useState<number | null>(null);
   const [pollError, setPollError] = useState<string | null>(null);
   const [screeching, setScreeching] = useState(false);
+  const [circleClosed, setCircleClosed] = useState(initial?.closed === true);
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [screechError, setScreechError] = useState<string | null>(null);
   const [wake, setWake] = useState<WakeStatus>('idle');
@@ -232,6 +241,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
   const firstPollRef = useRef(initial !== null);
   const sessionRef = useRef<HostRecord | null>(initial);
   sessionRef.current = session;
+  // The closed flag as the Screech_Loop effect must see it, without re-running the effect.
+  const closedRef = useRef(initial?.closed === true);
 
   // Screech loop bookkeeping.
   const stateRef = useRef<ScreechState>(SCREECH_STOPPED);
@@ -253,6 +264,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
   const reset = useCallback(
     (message: string | null): void => {
       store.clear();
+      closedRef.current = false;
+      setCircleClosed(false);
       latestRef.current = null;
       resumedRef.current = false;
       firstPollRef.current = false;
@@ -303,6 +316,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
           hostSecret: created.hostSecret,
         };
         store.save(record);
+        closedRef.current = false;
+        setCircleClosed(false);
         latestRef.current = null;
         resumedRef.current = false;
         firstPollRef.current = false;
@@ -395,7 +410,7 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
   }, []);
 
   const screech = useCallback(
-    async (record: HostRecord): Promise<void> => {
+    async (record: HostRecord, once = false): Promise<void> => {
       if (busyRef.current) return;
       busyRef.current = true;
       const run = runRef.current;
@@ -451,6 +466,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
         }
         if (stale()) return;
 
+        // The circle was closed while this timed screech was being prepared: start nothing.
+        if (!once && stateRef.current.kind !== 'running') return;
         const handle = deps.playWaveform(ctx, wave);
         handleRef.current = handle;
         setScreechError(null);
@@ -484,6 +501,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
     };
     const first = deps.now();
     dispatch({ type: 'start', now: first });
+    // A reloaded host tab keeps a closed circle closed: no screech at all.
+    if (closedRef.current) dispatch({ type: 'close' });
     onCommand(dispatch({ type: 'tick', now: first }));
     const id = deps.setInterval(() => {
       const now = deps.now();
@@ -521,6 +540,32 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
     })();
   }, [deps]);
 
+  // ---- Close, open and screech once ----------------------------------------
+  const persistClosed = useCallback(
+    (closed: boolean): void => {
+      closedRef.current = closed;
+      setCircleClosed(closed);
+      const record = sessionRef.current;
+      if (record !== null) store.save(closed ? { ...record, closed: true } : { ...record });
+    },
+    [store],
+  );
+  const closeCircle = useCallback((): void => {
+    if (!open || closedRef.current) return;
+    persistClosed(true);
+    dispatch({ type: 'close' });
+  }, [open, persistClosed, dispatch]);
+  const openCircle = useCallback((): void => {
+    if (!open || !closedRef.current) return;
+    persistClosed(false);
+    // The next tick (every 250 ms) starts the first screech.
+    dispatch({ type: 'open', now: deps.now() });
+  }, [open, persistClosed, dispatch, deps]);
+  const screechOnce = useCallback((): void => {
+    const record = sessionRef.current;
+    if (!open || record === null || !closedRef.current || busyRef.current) return;
+    if (dispatch({ type: 'once' })) void screech(record, true);
+  }, [open, dispatch, screech]);
   // ---- Wake lock (12.9 to 12.11) -------------------------------------------
 
   useEffect(() => {
@@ -587,6 +632,7 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
   // The record stays in sessionStorage so a reload resumes the séance.
 
   const running = screechState.kind === 'running';
+  const closedShown = open && circleClosed;
   const countdown =
     screechState.kind === 'running' && !screechState.playing
       ? countdownSeconds(screechState.nextDueAt, nowMs)
@@ -605,6 +651,7 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
     resumed,
     pollError,
     screeching,
+    circleClosed: closedShown,
     countdownSeconds: running ? countdown : 0,
     wake,
     wakeWarning: open && (wake === 'unsupported' || wake === 'rejected'),
@@ -617,5 +664,8 @@ export function useSeanceHost(injected?: Partial<SeanceHostDeps>): SeanceHostVie
     start,
     wakeSound,
     download,
+    closeCircle,
+    openCircle,
+    screechOnce,
   };
 }
