@@ -1,0 +1,223 @@
+/* Landing page. Wider than the phone screens; stacks to one column below 900 px.
+   Motion comes only from the shared fx-* classes, which motion.css switches off. */
+.landing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--pad);
+  background: var(--bg);
+  color: var(--bone);
+  overflow-x: hidden;
+}
+.landing > *,
+.landing-grid > * {
+  min-width: 0;
+}
+.landing-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.landing-title {
+  font-size: 64px;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(57, 255, 122, 0.6);
+}
+.landing-tagline {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--phosphor);
+}
+.landing-blurb {
+  margin: 0;
+}
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.landing-how {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.landing-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.landing-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.landing-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--phosphor);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+  stroke-linejoin: round;
+}
+.landing-step-n {
+  color: var(--green-2);
+}
+.landing-step-text {
+  font-size: var(--fs-body);
+}
+.landing-try {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.landing-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 200px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.landing-qr .note {
+  margin: 0;
+  text-align: center;
+}
+.landing-enter {
+  min-height: 64px;
+  font-size: 32px;
+  letter-spacing: 4px;
+}
+.landing-laptop-hint,
+.landing-honest {
+  margin: 0;
+  text-align: center;
+}
+.landing-sample {
+  min-height: 48px;
+  text-align: center;
+}
+.landing-board {
+  max-width: 300px;
+  width: 100%;
+  margin: 0 auto;
+}
+.landing-board .ouija-spelled {
+  font-size: 32px;
+}
+.landing-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.landing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  text-align: left;
+  color: var(--bone);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.landing-card:hover {
+  border-color: var(--phosphor);
+}
+.landing-card:focus-visible,
+.landing-link:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+.landing-card-title {
+  font-size: 26px;
+  color: var(--phosphor);
+}
+.landing-card-line {
+  font-size: var(--fs-body);
+  color: var(--bone);
+}
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-top: auto;
+  padding-top: var(--gap);
+  border-top: 1px solid var(--border-dim);
+  font-size: var(--fs-small);
+}
+.landing-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--phosphor);
+}
+
+/* Laptop: hero and steps on the left, Try it on the right, all inside 1280x800. */
+@media (min-width: 900px) {
+  .landing {
+    padding: 20px 28px;
+    gap: 16px;
+  }
+  .landing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-areas:
+      "hero try"
+      "how try";
+    align-items: start;
+    column-gap: 40px;
+    row-gap: 24px;
+  }
+  .landing-hero {
+    grid-area: hero;
+    padding-top: 24px;
+  }
+  .landing-how {
+    grid-area: how;
+  }
+  .landing-try {
+    grid-area: try;
+  }
+  .landing-title {
+    font-size: 96px;
+  }
+  .landing-tagline {
+    font-size: 34px;
+  }
+  .landing-blurb {
+    max-width: 520px;
+    font-size: var(--fs-body);
+  }
+  .landing-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

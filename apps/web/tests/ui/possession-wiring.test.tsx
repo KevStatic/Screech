@@ -79,7 +79,7 @@ beforeEach(() => {
     }),
   });
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  window.history.replaceState(null, '', '/');
+  window.history.replaceState(null, '', '/?app');
   __resetSessionForTests();
   resetListenDedupe();
   setExorcise(true);

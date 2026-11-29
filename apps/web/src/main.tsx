@@ -7,6 +7,7 @@ import './styles/screens.css';
 import './styles/hunt.css';
 import './styles/seance.css';
 import './styles/possession.css';
+import './styles/landing.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './ui/App';

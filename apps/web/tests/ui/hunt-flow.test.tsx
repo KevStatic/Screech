@@ -148,7 +148,7 @@ beforeEach(() => {
   backing.clear();
   Object.defineProperty(window, 'localStorage', { configurable: true, value: fakeStorage });
   resetProgressStoreForTests();
-  window.history.replaceState(null, '', '/');
+  window.history.replaceState(null, '', '/?app');
   setExorcise(false);
   captured = [];
 

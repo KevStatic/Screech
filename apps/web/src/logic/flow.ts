@@ -3,6 +3,7 @@ import type { HuntNavIntake } from './hunt-route';
 import type { ScreenState } from './screen-state';
 
 export type Screen =
+  | 'landing'
   | 'awaken'
   | 'speak'
   | 'screeching'
@@ -37,12 +38,13 @@ export interface FlowState {
   readonly wakePending: boolean;
   readonly received: Extract<ScreenState, { kind: 'reveal' }> | null;
   /** Screen the Ghost Hunt setup returns to. */
-  readonly huntReturn: 'awaken' | 'speak';
+  readonly huntReturn: 'landing' | 'awaken' | 'speak';
   /** The clue shown on hunt-reveal or hunt-complete. An `already` clue never lands here. */
   readonly hunt: HuntNavIntake | null;
 }
 
 export type FlowEvent =
+  | { readonly type: 'enterApp' }
   | { readonly type: 'unlocked' }
   | { readonly type: 'micResult'; readonly status: MicStatus }
   | { readonly type: 'continueWithoutListening' }
@@ -85,6 +87,11 @@ export const INITIAL_FLOW_STATE: FlowState = {
   huntReturn: 'awaken',
   hunt: null,
 };
+
+/** First screen for a visitor who skipped the landing page (`?app`). */
+export const APP_FLOW_STATE: FlowState = INITIAL_FLOW_STATE;
+/** First screen for everyone else: the landing page. */
+export const LANDING_FLOW_STATE: FlowState = { ...INITIAL_FLOW_STATE, screen: 'landing' };
 
 export function canTransmit(state: FlowState): boolean {
   return !state.listening && !state.transmitting;
@@ -134,6 +141,8 @@ function huntToListen(state: FlowState): FlowState {
 
 export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
   switch (event.type) {
+    case 'enterApp':
+      return state.screen === 'landing' ? { ...state, screen: 'awaken', notice: null } : state;
     case 'unlocked':
       return state.screen === 'awaken' ? { ...state, notice: null } : state;
 
@@ -193,7 +202,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
 
     case 'back':
       if (event.target === 'speak') {
-        return state.screen === 'awaken' || state.screen === 'screeching' ? state : leaveToSpeak(state);
+        return state.screen === 'landing' || state.screen === 'awaken' || state.screen === 'screeching'
+          ? state
+          : leaveToSpeak(state);
       }
       if (state.screen !== 'reveal' && state.screen !== 'garbled' && state.screen !== 'sealed') {
         return state;
@@ -206,7 +217,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return state.wakePending ? { ...state, wakePending: false } : state;
 
     case 'openHuntSetup':
-      if (state.screen !== 'awaken' && state.screen !== 'speak') return state;
+      if (state.screen !== 'landing' && state.screen !== 'awaken' && state.screen !== 'speak') {
+        return state;
+      }
       if (state.transmitting || state.listening) return state;
       return { ...state, screen: 'hunt-setup', huntReturn: state.screen, wakePending: false, notice: null };
 
@@ -215,7 +228,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, screen: state.huntReturn, notice: null };
 
     case 'openSeanceHost':
-      if (state.screen !== 'awaken' && state.screen !== 'speak') return state;
+      if (state.screen !== 'landing' && state.screen !== 'awaken' && state.screen !== 'speak') {
+        return state;
+      }
       if (state.transmitting || state.listening) return state;
       return { ...state, screen: 'seance-host', huntReturn: state.screen, wakePending: false, notice: null };
 
@@ -224,7 +239,9 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       return { ...state, screen: state.huntReturn, notice: null };
 
     case 'openPossession':
-      if (state.screen !== 'awaken' && state.screen !== 'speak') return state;
+      if (state.screen !== 'landing' && state.screen !== 'awaken' && state.screen !== 'speak') {
+        return state;
+      }
       if (state.transmitting || state.listening) return state;
       return { ...state, screen: 'possession', huntReturn: state.screen, wakePending: false, notice: null };
 

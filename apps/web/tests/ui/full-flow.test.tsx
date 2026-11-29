@@ -135,6 +135,8 @@ async function startListening(): Promise<CaptureHandlers> {
 }
 
 beforeEach(() => {
+  // `?app` skips the landing page, so these tests start on Awaken.
+  window.history.replaceState(null, '', '/?app');
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date', 'performance'],
   });
@@ -342,7 +344,7 @@ describe('full flow (App with fake audio and engine)', () => {
       loadEngineMock.mockResolvedValue({ ok: true, engine: { encode: encodeSpy, decode: () => null } });
     });
     afterEach(() => {
-      window.history.replaceState(null, '', '/');
+      window.history.replaceState(null, '', '/?app');
     });
     it('is hidden without ?lab=1 and the default transmission passes no options', async () => {
       await awaken();
@@ -353,7 +355,7 @@ describe('full flow (App with fake audio and engine)', () => {
       expect(encodeSpy.mock.calls[0]).toHaveLength(1);
     });
     it('with ?lab=1 shows the selectors, defaulting to 50 and fast', async () => {
-      window.history.replaceState(null, '', '/?lab=1');
+      window.history.replaceState(null, '', '/?app&lab=1');
       await awaken();
       expect(screen.getByTestId('range-lab')).toBeTruthy();
       expect((screen.getByLabelText('Transmit volume') as HTMLSelectElement).value).toBe('50');
@@ -363,7 +365,7 @@ describe('full flow (App with fake audio and engine)', () => {
       expect(encodeSpy.mock.calls[0]?.[1]).toEqual({ volume: 50, protocol: 'fast' });
     });
     it('with ?lab=1 transmits with the chosen volume and protocol', async () => {
-      window.history.replaceState(null, '', '/?lab=1');
+      window.history.replaceState(null, '', '/?app&lab=1');
       await awaken();
       fireEvent.change(screen.getByLabelText('Transmit volume'), { target: { value: '75' } });
       fireEvent.change(screen.getByLabelText('Protocol'), { target: { value: 'normal' } });

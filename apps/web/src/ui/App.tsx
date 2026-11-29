@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { buildClue, SIZE_CAP, type ClueFields } from '@screech/core';
 import { decodeSetupFragment } from '../logic/hunt-link';
+import { startFlowState } from '../logic/landing';
 import { useAudioSession } from './hooks/useAudioSession';
 import { useDraft } from './hooks/useDraft';
 import { useFlow } from './hooks/useFlow';
@@ -12,6 +13,7 @@ import Garbled from './screens/Garbled';
 import HuntComplete from './screens/HuntComplete';
 import HuntReveal from './screens/HuntReveal';
 import HuntSetup from './screens/HuntSetup';
+import Landing from './screens/Landing';
 import Listen from './screens/Listen';
 import Possession from './screens/possession/Possession';
 import Reveal from './screens/Reveal';
@@ -52,12 +54,20 @@ function computeStartRoute(): StartRoute {
   return { kind: 'beacon-error', message };
 }
 
+/** Landing page on load; Awaken when the address has `?app`. Never throws. */
+function readStartFlow(): ReturnType<typeof startFlowState> {
+  try {
+    return startFlowState(window.location.search);
+  } catch {
+    return startFlowState('');
+  }
+}
 /**
  * Screen switch. All send and listen exclusion lives in the flow reducer; this component
- * only routes. Awaken is the only screen at start.
+ * only routes. The landing page is the first screen, or Awaken when the address has `?app`.
  */
 export default function App(): ReactElement {
-  const flow = useFlow();
+  const flow = useFlow(readStartFlow());
   const audio = useAudioSession();
   const draft = useDraft();
   const [start, setStart] = useState<StartRoute>(computeStartRoute);
@@ -69,12 +79,18 @@ export default function App(): ReactElement {
     return (
       <BeaconError
         message={start.message}
-        onOpenNormal={() => setStart({ kind: 'normal' })}
+        onOpenNormal={() => {
+          setStart({ kind: 'normal' });
+          // A bad setup link goes straight into the app, not to the landing page.
+          flow.dispatch({ type: 'enterApp' });
+        }}
       />
     );
   }
 
   switch (flow.state.screen) {
+    case 'landing':
+      return <Landing flow={flow} audio={audio} />;
     case 'awaken':
       return <Awaken flow={flow} audio={audio} />;
     case 'speak':

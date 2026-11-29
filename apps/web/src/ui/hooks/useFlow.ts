@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer, type Dispatch } from 'react';
 import {
-  INITIAL_FLOW_STATE,
+  APP_FLOW_STATE,
   flowReducer,
   type FlowEvent,
   type FlowState,
@@ -16,8 +16,8 @@ export interface FlowApi {
 }
 
 /** Thin React wrapper around the pure flow reducer. */
-export function useFlow(): FlowApi {
-  const [state, dispatch] = useReducer(flowReducer, INITIAL_FLOW_STATE);
+export function useFlow(initial: FlowState = APP_FLOW_STATE): FlowApi {
+  const [state, dispatch] = useReducer(flowReducer, initial);
   const holdFired = useCallback(
     (contextRunning: boolean): void => dispatch({ type: 'holdFired', contextRunning }),
     [],
