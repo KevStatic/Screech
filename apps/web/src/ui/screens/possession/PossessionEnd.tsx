@@ -50,6 +50,14 @@ export default function PossessionEnd({ end }: PossessionEndProps): ReactElement
       aria-labelledby="possession-end-title"
     >
       <div className="col possession-end-hero">
+        {won ? (
+          <div className="possession-end-clock">
+            <p className="possession-end-time" data-testid="possession-end-time" aria-label={`Game time ${formatGameTime(end.gameTimeMs)}`}>
+              {formatGameTime(end.gameTimeMs)}
+            </p>
+            <p className="possession-end-time-label">Game time</p>
+          </div>
+        ) : null}
         <h1
           id="possession-end-title"
           className={`title possession-end-result ${outcomeClass}${
@@ -60,22 +68,21 @@ export default function PossessionEnd({ end }: PossessionEndProps): ReactElement
         >
           {result}
         </h1>
-        <p className="possession-end-demon" data-testid="possession-end-demon">
-          {end.demonName.toUpperCase()}
+        <p className="possession-end-line">
+          <span className="possession-end-demon" data-testid="possession-end-demon">
+            {end.demonName.toUpperCase()}
+          </span>
+          {end.goetiaNumber !== null ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span className="possession-end-number" data-testid="possession-end-number">
+                demon {end.goetiaNumber} of {GOETIA_TOTAL}
+              </span>
+            </>
+          ) : null}
         </p>
-        {end.goetiaNumber !== null ? (
-          <p className="possession-end-number" data-testid="possession-end-number">
-            demon {end.goetiaNumber} of {GOETIA_TOTAL}
-          </p>
-        ) : null}
       </div>
-
       <div className="col possession-end-times">
-        {won ? (
-          <p className="possession-end-time" data-testid="possession-end-time">
-            Game time {formatGameTime(end.gameTimeMs)}
-          </p>
-        ) : null}
         {penalty !== null ? (
           <p className="possession-end-penalty" data-testid="possession-end-penalty">
             {penalty}
@@ -92,7 +99,6 @@ export default function PossessionEnd({ end }: PossessionEndProps): ReactElement
           </p>
         ) : null}
       </div>
-
       <div className="col possession-end-controls" style={{ marginTop: 'auto' }}>
         <button
           type="button"

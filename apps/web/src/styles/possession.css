@@ -11,84 +11,148 @@
   overflow-x: clip;
 }
 
-/* ---- Start ---- */
-
-.possession-level {
-  flex: 1 1 0;
-  min-width: 96px;
-  min-height: var(--hit);
+/* ---- Start: centred, levels as cards beside the QR, then BEGIN ---- */
+.possession-start-screen {
+  align-items: center;
+  text-align: center;
 }
-
-.possession-level-notes {
-  list-style: none;
+.possession-start-screen .row {
+  align-self: stretch;
+}
+.possession-start-title {
   margin: 0;
-  padding: 0;
+  font-size: 56px;
+}
+.possession-start-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: var(--pad);
+  width: 100%;
 }
-
+.possession-levels {
+  width: 100%;
+}
+.possession-level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.possession-level {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: var(--pad);
+  font-family: var(--font-ui);
+  color: var(--bone);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.possession-level-name {
+  font-size: 32px;
+  letter-spacing: 2px;
+  color: var(--green-2);
+}
+.possession-level-desc {
+  font-size: var(--fs-body);
+  line-height: 1.2;
+}
+.possession-level.is-selected {
+  background: var(--panel-2);
+  border: 2px solid var(--phosphor);
+  box-shadow: 0 0 10px rgba(57, 255, 122, 0.35);
+}
+.possession-level.is-selected .possession-level-name {
+  color: var(--phosphor);
+}
+.possession-level:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.possession-level:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
 .possession-qr {
   align-items: center;
 }
-
-/* ---- Table ---- */
-
-.possession-title {
+.possession-begin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+.possession-begin p {
   margin: 0;
-  font-family: var(--font-title);
-  font-weight: 400;
-  font-size: var(--fs-title);
-  letter-spacing: 2px;
-  line-height: 1.1;
-  color: var(--phosphor);
-  overflow-wrap: anywhere;
-  text-shadow: 0 0 6px rgba(57, 255, 122, 0.6);
+}
+.possession-begin-btn {
+  width: 100%;
+  min-height: 72px;
+  font-size: 40px;
+  letter-spacing: 8px;
 }
 
+/* ---- Table: a stage ---- */
 .possession-leave {
   min-width: var(--hit);
   min-height: var(--hit);
 }
-
+.possession-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  text-align: center;
+}
 .possession-status {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 120px;
+  align-items: center;
+  gap: 4px;
+  min-height: 150px;
+  width: 100%;
 }
-
 .possession-status p {
   margin: 0;
   overflow-wrap: anywhere;
 }
-
 .possession-speaker {
-  font-family: var(--font-ui);
-  font-size: 40px;
-  line-height: 1;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 1.05;
   letter-spacing: 3px;
   color: var(--phosphor);
+  text-shadow: 0 0 8px rgba(57, 255, 122, 0.6);
 }
-
+.possession-speaker.is-listening {
+  color: var(--green-2);
+  text-shadow: none;
+}
+.possession-speaker.is-laugh {
+  color: var(--blood-2);
+  text-shadow: 0 0 8px rgba(255, 59, 59, 0.5);
+}
 .possession-round,
 .possession-countdown {
   font-family: var(--font-ui);
   font-size: var(--fs-body);
   color: var(--bone);
 }
-
 .possession-countdown {
-  margin: 0;
   color: var(--green-2);
 }
-
-.possession-name-line {
-  font-family: var(--font-ui);
-  font-size: 28px;
-  color: var(--bone);
-}
-
 .possession-laugh,
 .possession-lost {
   font-family: var(--font-ui);
@@ -96,114 +160,161 @@
   letter-spacing: 1px;
   color: var(--blood-2);
 }
-
 .possession-penalty,
 .possession-note {
   font-family: var(--font-note);
   font-size: var(--fs-small);
   color: var(--bone);
 }
-
 .possession-hint {
   font-family: var(--font-note);
   font-size: var(--fs-body);
   color: var(--bone);
 }
-
 .possession-hint-value {
   color: var(--bone);
 }
-
-/* Seals: phosphor green. A broken seal is outlined and dim, with text that says so. */
-.possession-seal-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Live signal: the laptop hearing the phone. The slot keeps its size so nothing jumps. */
+.possession-signal {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap);
-}
-
-.possession-seal {
-  flex: 1 1 100px;
-  min-height: var(--hit);
-  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 0 var(--pad);
-  font-family: var(--font-ui);
-  font-size: var(--fs-body);
-  color: var(--bg);
-  background: var(--phosphor);
-  border: 1px solid var(--phosphor);
-  border-radius: var(--radius);
+  gap: var(--gap);
+  width: 100%;
+  min-height: 0;
 }
-
-.possession-seal.is-broken {
-  color: var(--green-2);
-  background: transparent;
-  border-style: dashed;
-  border-color: var(--border);
-  text-decoration: line-through;
+.possession-signal-spectrum,
+.possession-signal-kii {
+  width: 100%;
+  max-width: 350px;
 }
-
-/* Fragments of the demon's name. */
+/* Fragments of the demon's name: the centrepiece. Hidden ones are underlined blanks. */
 .possession-fragment-row {
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--gap);
-  font-family: var(--font-ui);
+  gap: 16px;
+  font-family: var(--font-title);
 }
-
 .possession-fragment {
-  min-width: 44px;
-  min-height: 56px;
+  min-width: 56px;
+  min-height: 64px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 10px;
-  font-size: 44px;
+  font-size: 56px;
   line-height: 1;
+  letter-spacing: 4px;
   color: var(--phosphor);
-  border-bottom: 2px solid var(--phosphor);
-  text-shadow: 0 0 6px rgba(57, 255, 122, 0.6);
+  border-bottom: 4px solid var(--phosphor);
+  text-shadow: 0 0 8px rgba(57, 255, 122, 0.6);
 }
-
 .possession-fragment.is-hidden {
-  color: var(--green-2);
-  border-bottom-color: var(--border);
+  color: transparent;
+  border-bottom-color: var(--green-2);
   text-shadow: none;
+  user-select: none;
 }
-
 .possession-fragment-row.is-reveal-order {
-  gap: 6px;
+  gap: 8px;
 }
-
-/* Meter: blood red. Filled steps are solid, empty ones are outlines, and the text names the count. */
+/* Seals: drawn rings, not buttons. Sealed is a solid green ring, broken is cracked and dim. */
+.possession-seal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.possession-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  color: var(--phosphor);
+  cursor: default;
+  filter: drop-shadow(0 0 5px rgba(57, 255, 122, 0.5));
+}
+.possession-seal.is-broken {
+  color: var(--green-2);
+  opacity: 0.55;
+  filter: none;
+}
+/* Meter: one red bar, one segment per strike. */
+.possession-meter {
+  width: 100%;
+  max-width: 420px;
+}
+.possession-meter-text {
+  margin: 0 0 6px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blood-2);
+}
 .possession-meter-steps {
   display: flex;
-  gap: var(--gap);
-}
-
-.possession-step {
-  flex: 1 1 0;
-  height: 20px;
+  gap: 4px;
+  padding: 3px;
   border: 1px solid var(--blood);
   border-radius: var(--radius);
+}
+.possession-step {
+  flex: 1 1 0;
+  height: 22px;
   background: transparent;
 }
-
 .possession-step.is-filled {
   background: var(--blood);
 }
 
-.possession-meter-text {
-  margin: 8px 0 0;
-  font-family: var(--font-ui);
-  font-size: var(--fs-body);
-  color: var(--blood-2);
+/* ---- Table motion: one short effect per answer, never more than 3 flashes a second ---- */
+.possession-speaker.is-speaking-fx {
+  animation: possession-flicker 1.2s steps(1, end) infinite; /* 2 dips per 1.2 s, under 2 Hz */
+}
+.possession-speaker.is-laugh-fx {
+  animation: possession-red-flicker 0.9s steps(1, end) 1; /* 2 dips in 0.9 s */
+}
+.possession-table.is-shaking .possession-stage {
+  animation: possession-shake 0.4s steps(1, end) 1;
+}
+@keyframes possession-flicker {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.65; }
+  45% { opacity: 1; }
+  70% { opacity: 0.8; }
+  80% { opacity: 1; }
+}
+@keyframes possession-red-flicker {
+  0% { opacity: 1; }
+  25% { opacity: 0.5; }
+  50% { opacity: 1; }
+  75% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+@keyframes possession-shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .possession-speaker,
+  .possession-table.is-shaking .possession-stage {
+    animation: none;
+    transform: none;
+  }
+}
+[data-reduced-motion="true"] .possession-speaker,
+[data-reduced-motion="true"] .possession-table.is-shaking .possession-stage {
+  animation: none;
+  transform: none;
 }
 
 /* ---- End ---- */
@@ -212,6 +323,7 @@
   align-items: center;
   text-align: center;
   margin-top: var(--pad);
+  gap: 8px;
 }
 
 .possession-end-result {
@@ -313,18 +425,76 @@
   opacity: 1;
 }
 
-/* ---- Width: no horizontal scroll from 390 px to 1440 px ---- */
-
+/* ---- Laptop (1280 x 800): the game screen fits with no scrolling ---- */
 @media (min-width: 900px) {
-  .possession-title {
-    font-size: 56px;
+  .possession-table,
+  .possession-end,
+  .possession-start-screen {
+    max-width: 1100px;
   }
-
+  .possession-table {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px 24px;
+    gap: 8px;
+  }
+  .possession-stage {
+    gap: 8px;
+    min-height: 0;
+  }
+  .possession-speaker {
+    font-size: 80px;
+  }
+  .possession-status {
+    min-height: 0;
+  }
+  .possession-signal {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+  }
+  .possession-signal-spectrum {
+    width: 300px;
+  }
+  .possession-signal-kii {
+    width: 340px;
+  }
+  .possession-fragment {
+    font-size: 64px;
+    min-height: 72px;
+  }
   .possession-end-result {
     font-size: 72px;
   }
-
-  .possession-speaker {
-    font-size: 56px;
+  .possession-end-clock .possession-end-time {
+    font-size: 160px;
+  }
+  .possession-start-body {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 48px;
+  }
+  .possession-levels {
+    width: auto;
+    flex: 1 1 0;
+    max-width: 620px;
+  }
+  .possession-level-cards {
+    flex-direction: row;
+  }
+  .possession-level {
+    min-height: 160px;
+  }
+  .possession-begin {
+    margin-top: 0;
+    max-width: 520px;
+  }
+  .possession-start-screen {
+    justify-content: center;
+    gap: 24px;
   }
 }

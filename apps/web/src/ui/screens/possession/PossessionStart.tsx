@@ -47,7 +47,7 @@ export default function PossessionStart({ view }: PossessionStartProps): ReactEl
 
   return (
     <CrtFrame>
-      <main className="screen possession-screen" aria-labelledby="possession-title">
+      <main className="screen possession-screen possession-start-screen" aria-labelledby="possession-title">
         <div className="row">
           <button
             type="button"
@@ -64,80 +64,72 @@ export default function PossessionStart({ view }: PossessionStartProps): ReactEl
           </div>
         </div>
 
-        <h1 id="possession-title" className="title fx-boot-title" style={{ fontSize: 56 }}>
+        <h1 id="possession-title" className="title fx-boot-title possession-start-title">
           POSSESSION
         </h1>
 
-        <section className="col possession-levels" aria-label="Level">
-          <div className="row" role="group" aria-label="Level">
-            {levels.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className="btn hit possession-level"
-                aria-pressed={l === level}
-                data-testid={`possession-level-${l}`}
-                disabled={starting}
-                onClick={() => selectLevel(l)}
-              >
-                {LEVEL_LABELS[l]}
-              </button>
-            ))}
-          </div>
-          <ul className="possession-level-notes">
-            {levels.map((l) => (
-              <li key={l} className="note">
-                {LEVEL_DESCRIPTIONS[l]}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="col possession-qr" aria-label="Phone">
-          {qrOk ? (
-            <SetupQr link={siteAddress} alt={`QR code for ${siteAddress}`} />
-          ) : (
-            <div data-testid="possession-qr-fallback">
-              <p className="note is-error" role="status">
-                {MSG_QR_FAILED}
-              </p>
-              <p className="qr-link" style={{ userSelect: 'text', overflowWrap: 'anywhere' }}>
-                {siteAddress}
-              </p>
+        <div className="possession-start-body">
+          <section className="possession-levels" aria-label="Level">
+            <div className="possession-level-cards" role="group" aria-label="Level">
+              {levels.map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  className={`possession-level${l === level ? ' is-selected' : ''}`}
+                  aria-pressed={l === level}
+                  data-testid={`possession-level-${l}`}
+                  disabled={starting}
+                  onClick={() => selectLevel(l)}
+                >
+                  <span className="possession-level-name">{LEVEL_LABELS[l]}</span>
+                  <span className="possession-level-desc">{LEVEL_DESCRIPTIONS[l].slice(LEVEL_LABELS[l].length + 2)}</span>
+                </button>
+              ))}
             </div>
-          )}
-          <p className="note" style={{ textAlign: 'center' }}>
-            {QR_CAPTION}
-          </p>
-          {loopback ? (
-            <p className="note panel" data-testid="possession-loopback">
-              {MSG_LOOPBACK}
+          </section>
+          <section className="col possession-qr" aria-label="Phone">
+            {qrOk ? (
+              <SetupQr link={siteAddress} alt={`QR code for ${siteAddress}`} />
+            ) : (
+              <div data-testid="possession-qr-fallback">
+                <p className="note is-error" role="status">
+                  {MSG_QR_FAILED}
+                </p>
+                <p className="qr-link" style={{ userSelect: 'text', overflowWrap: 'anywhere' }}>
+                  {siteAddress}
+                </p>
+              </div>
+            )}
+            <p className="note" style={{ textAlign: 'center' }}>
+              {QR_CAPTION}
             </p>
-          ) : null}
-        </section>
-
-        <p className="note" data-testid="possession-volume">
-          {MSG_VOLUME}
-        </p>
-
-        {error !== null ? (
-          <p className="note is-error panel" role="alert" data-testid="possession-error">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="col" style={{ marginTop: 'auto' }}>
+            {loopback ? (
+              <p className="note panel" data-testid="possession-loopback">
+                {MSG_LOOPBACK}
+              </p>
+            ) : null}
+          </section>
+        </div>
+        <div className="possession-begin">
           <button
             type="button"
-            className="btn hit fx-pulse"
-            style={{ minHeight: 64, fontSize: 32, letterSpacing: 6 }}
+            className="btn hit fx-pulse possession-begin-btn"
             data-testid="possession-start"
             disabled={starting}
             onClick={start}
           >
             {starting ? 'WAKING' : error !== null ? 'TRY AGAIN' : 'BEGIN'}
           </button>
+          <p className="note" data-testid="possession-volume">
+            {MSG_VOLUME}
+          </p>
         </div>
+        {error !== null ? (
+          <p className="note is-error panel" role="alert" data-testid="possession-error">
+            {error}
+          </p>
+        ) : null}
+
       </main>
     </CrtFrame>
   );

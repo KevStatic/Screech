@@ -69,6 +69,8 @@ function tableView(over: Partial<PossessionTableView> = {}): PossessionTableView
     countdownSeconds: null,
     countdownKind: null,
     feedback: 'none',
+    feedbackActive: false,
+    live: null,
     lostAnswer: null,
     note: null,
     micLost: null,
@@ -99,7 +101,8 @@ describe('PossessionStart', () => {
   it('shows exactly three level options and marks the selected one', () => {
     render(createElement(PossessionStart, { view: startView({ level: 'adept' }) }));
     const options = screen.getAllByRole('button').filter((b) => b.getAttribute('data-testid')?.startsWith('possession-level-'));
-    expect(options.map((b) => b.textContent)).toEqual(['Novice', 'Adept', 'Nightmare']);
+    expect(options.map((b) => b.querySelector('.possession-level-name')?.textContent)).toEqual(['Novice', 'Adept', 'Nightmare']);
+    expect(options.every((b) => (b.querySelector('.possession-level-desc')?.textContent ?? '').length > 10)).toBe(true);
     expect(screen.getByTestId('possession-level-adept').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByTestId('possession-level-novice').getAttribute('aria-pressed')).toBe('false');
   });
@@ -176,7 +179,7 @@ describe('PossessionTable', () => {
   it('puts the laugh line, hint, lost answer and penalty inside the live region', () => {
     render(
       createElement(PossessionTable, {
-        table: tableView({ feedback: 'laugh', hint: 'C _ _ _ _ _', lostAnswer: 'CANDLE', namePhase: true }),
+        table: tableView({ feedback: 'laugh', feedbackActive: true, hint: 'C _ _ _ _ _', lostAnswer: 'CANDLE', namePhase: true }),
       }),
     );
     const live = screen.getByTestId('possession-live');
@@ -184,9 +187,18 @@ describe('PossessionTable', () => {
     expect(within(live).getByTestId('possession-hint').textContent).toContain('C _ _ _ _ _');
     expect(within(live).getByText('IT WAS CANDLE.')).toBeTruthy();
     expect(within(live).getByText('30 seconds added')).toBeTruthy();
-    expect(within(live).getByText('Speak my name')).toBeTruthy();
   });
 
+  it('shows SPEAK MY NAME as the big status in the name phase and hides the riddle line', () => {
+    render(createElement(PossessionTable, { table: tableView({ namePhase: true }) }));
+    expect(screen.getByTestId('possession-speaker').textContent).toBe('SPEAK MY NAME');
+    expect(screen.queryByTestId('possession-round')).toBeNull();
+  });
+  it('shows A SEAL BREAKS. during the pause and never IT LISTENS', () => {
+    render(createElement(PossessionTable, { table: tableView({ feedback: 'sealed', feedbackActive: true }) }));
+    expect(screen.getByTestId('possession-speaker').textContent).toBe('A SEAL BREAKS.');
+    expect(screen.queryByText('IT LISTENS')).toBeNull();
+  });
   it('shows the meter with strikeLimit steps and the matching text', () => {
     const { container } = render(
       createElement(PossessionTable, { table: tableView({ level: 'nightmare', strikes: 2, strikeLimit: 2 }) }),
@@ -245,7 +257,7 @@ describe('PossessionEnd', () => {
     expect(screen.getByTestId('possession-end-result').textContent).toBe('EXORCISED');
     expect(screen.getByTestId('possession-end-demon').textContent).toBe('BELETH');
     expect(screen.getByTestId('possession-end-number').textContent).toBe('demon 9 of 72');
-    expect(screen.getByTestId('possession-end-time').textContent).toBe('Game time 2:05');
+    expect(screen.getByTestId('possession-end-time').textContent).toBe('2:05');
     expect(screen.getByTestId('possession-end-penalty').textContent).toBe(
       'Includes 0:30 of penalty time for lost rounds.',
     );

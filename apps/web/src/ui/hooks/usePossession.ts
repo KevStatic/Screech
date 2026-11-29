@@ -121,6 +121,15 @@ export interface PossessionStartView {
   readonly leave: () => void;
 }
 
+export interface PossessionLive {
+  readonly analyser: AnalyserNode;
+  readonly sampleRate: number;
+}
+
+function liveOf(handle: CaptureHandle, sampleRate: number): PossessionLive | null {
+  return handle.analyser ? { analyser: handle.analyser, sampleRate } : null;
+}
+
 export interface PossessionTableView {
   readonly level: Level;
   /** True while the demon screeches ("IT SPEAKS"). Otherwise "IT LISTENS". */
@@ -138,6 +147,10 @@ export interface PossessionTableView {
   readonly countdownSeconds: number | null;
   readonly countdownKind: 'repeat' | 'final' | null;
   readonly feedback: PossessionFeedback;
+  /** True for the 2-second pause after an answer; the screen shows the feedback as the big status. */
+  readonly feedbackActive: boolean;
+  /** The mic analyser while the microphone is open, for the spectrogram and K-II meter. */
+  readonly live: PossessionLive | null;
   /** Capitals, after a lost round. Never the riddle text. */
   readonly lostAnswer: string | null;
   readonly note: string | null;
@@ -282,6 +295,9 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
   const [game, setGame] = useState<PossessionGameState>(EMPTY_GAME);
   const [screeching, setScreeching] = useState(false);
   const [feedback, setFeedback] = useState<PossessionFeedback>('none');
+  const [feedbackActive, setFeedbackActive] = useState(false);
+  const feedbackTokenRef = useRef(0);
+  const [live, setLive] = useState<PossessionLive | null>(null);
   const [lostAnswer, setLostAnswer] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [micLost, setMicLost] = useState<string | null>(null);
@@ -338,6 +354,20 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     timersRef.current.add(id);
   }, []);
 
+  /** Shows an answer's feedback as the big status for the length of the Decode_Pause. */
+  const showFeedback = useCallback(
+    (kind: PossessionFeedback): void => {
+      setFeedback(kind);
+      setFeedbackActive(true);
+      feedbackTokenRef.current += 1;
+      const token = feedbackTokenRef.current;
+      later(() => {
+        if (token === feedbackTokenRef.current) setFeedbackActive(false);
+      }, DECODE_PAUSE_MS);
+    },
+    [later],
+  );
+
   const apply = useCallback((event: PossessionEvent): PossessionGameState => {
     const current = gameRef.current;
     const next = possessionReducer(current, event, LEVEL_SETTINGS[current.level]);
@@ -359,6 +389,8 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     const capture = captureRef.current;
     captureRef.current = null;
     capture?.stop();
+    setLive(null);
+    setFeedbackActive(false);
     screechingRef.current = false;
     micOpenRef.current = false;
     pauseCountRef.current = 0;
@@ -613,10 +645,10 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
         if (after.outcome !== 'running' || after.phase.kind === 'replacement') {
           afterRoundLoss(before, after);
         } else if (correct) {
-          setFeedback('sealed');
+          showFeedback('sealed');
           reaction('sealed-thud'); // the next round starts when the pause ends
         } else {
-          setFeedback('laugh');
+          showFeedback('laugh');
           reaction('broken-crackle');
         }
       } else if (before.phase.kind === 'name') {
@@ -626,12 +658,12 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
         if (after.outcome !== 'running') {
           finish(after);
         } else {
-          setFeedback('laugh');
+          showFeedback('laugh');
           reaction('whisper'); // possession growth
         }
       }
     },
-    [afterRoundLoss, apply, deps, finish, later, reaction],
+    [afterRoundLoss, apply, deps, finish, later, reaction, showFeedback],
   );
   packetRef.current = handlePacket;
 
@@ -677,6 +709,7 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     runningRef.current = true;
     micOpenRef.current = true;
     setFeedback('none');
+    setFeedbackActive(false);
     setLostAnswer(null);
     setNote(null);
     setMicLost(null);
@@ -770,6 +803,7 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
           return;
         }
         captureRef.current = capture.handle;
+        setLive(liveOf(capture.handle, ctx.sampleRate));
         beginGame();
       } finally {
         startingRef.current = false;
@@ -823,6 +857,7 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
         return;
       }
       captureRef.current = capture.handle;
+      setLive(liveOf(capture.handle, outcome.ctx.sampleRate));
       micOpenRef.current = true;
       setMicLost(null);
       pushQuiet();
@@ -942,6 +977,8 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     countdownSeconds,
     countdownKind,
     feedback,
+    feedbackActive,
+    live,
     lostAnswer,
     note,
     micLost,
