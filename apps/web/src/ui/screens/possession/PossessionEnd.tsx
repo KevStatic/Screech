@@ -50,14 +50,6 @@ export default function PossessionEnd({ end }: PossessionEndProps): ReactElement
       aria-labelledby="possession-end-title"
     >
       <div className="col possession-end-hero">
-        {won ? (
-          <div className="possession-end-clock">
-            <p className="possession-end-time" data-testid="possession-end-time" aria-label={`Game time ${formatGameTime(end.gameTimeMs)}`}>
-              {formatGameTime(end.gameTimeMs)}
-            </p>
-            <p className="possession-end-time-label">Game time</p>
-          </div>
-        ) : null}
         <h1
           id="possession-end-title"
           className={`title possession-end-result ${outcomeClass}${
@@ -68,6 +60,14 @@ export default function PossessionEnd({ end }: PossessionEndProps): ReactElement
         >
           {result}
         </h1>
+        {won ? (
+          <div className="possession-end-clock">
+            <p className="possession-end-time" data-testid="possession-end-time" aria-label={`Game time ${formatGameTime(end.gameTimeMs)}`}>
+              {formatGameTime(end.gameTimeMs)}
+            </p>
+            <p className="possession-end-time-label">Game time</p>
+          </div>
+        ) : null}
         <p className="possession-end-line">
           <span className="possession-end-demon" data-testid="possession-end-demon">
             {end.demonName.toUpperCase()}

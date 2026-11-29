@@ -318,6 +318,24 @@
 }
 
 /* ---- End ---- */
+.possession-end-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.possession-end-time {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 96px;
+  line-height: 1;
+  color: var(--phosphor);
+}
+.possession-end-time-label {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  color: var(--green-2);
+}
 
 .possession-end-hero {
   align-items: center;
@@ -466,11 +484,32 @@
     font-size: 64px;
     min-height: 72px;
   }
+  .possession-end {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 24px;
+  }
+  .possession-end-hero {
+    margin-top: 0;
+    gap: 4px;
+  }
   .possession-end-result {
-    font-size: 72px;
+    font-size: 64px;
   }
   .possession-end-clock .possession-end-time {
-    font-size: 160px;
+    font-size: 140px;
+    line-height: 1;
+  }
+  .possession-end-controls {
+    margin-top: 0 !important;
+    flex-direction: row;
+    justify-content: center;
+  }
+  .possession-end-controls .btn {
+    min-width: 220px;
   }
   .possession-start-body {
     flex-direction: row;
@@ -481,12 +520,14 @@
   .possession-levels {
     width: auto;
     flex: 1 1 0;
-    max-width: 620px;
+    max-width: 780px;
   }
   .possession-level-cards {
     flex-direction: row;
   }
   .possession-level {
+    flex: 1 1 220px;
+    min-width: 220px;
     min-height: 160px;
   }
   .possession-begin {
