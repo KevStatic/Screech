@@ -48,3 +48,7 @@ coverage/
 *.js.map
 
 # Do NOT ignore .kiro/
+.certs/
+
+# Local Netlify folder
+.netlify

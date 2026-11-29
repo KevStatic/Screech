@@ -5,6 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  PNPM_VERSION = "9.15.9"
 
 [functions]
   node_bundler = "esbuild"
@@ -16,3 +17,4 @@
   command = "pnpm --filter @screech/core build && pnpm --filter @screech/web dev"
   targetPort = 5173
   port = 8888
+

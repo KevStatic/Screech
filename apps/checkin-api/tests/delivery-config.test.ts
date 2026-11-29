@@ -54,6 +54,10 @@ describe("netlify.toml", () => {
     expect(sections.get("build.environment")?.["NODE_VERSION"]).toBe("22");
   });
 
+  it("pins PNPM_VERSION to 9.15.9", () => {
+    expect(sections.get("build.environment")?.["PNPM_VERSION"]).toBe("9.15.9");
+  });
+
   it("configures the [dev] block", () => {
     const dev = sections.get("dev");
     expect(dev?.["framework"]).toBe("#custom");
