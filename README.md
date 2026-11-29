@@ -14,7 +14,7 @@
 **Send a Wi-Fi password, a link, a contact card or a check-in code to every phone in earshot.
 One sound. No pairing. Nothing to install. The message itself travels through the air, not the internet.**
 
-`[ MIT ]` `[ TypeScript ]` `[ React + Vite ]` `[ ggwave / WASM ]` `[ Kiroween 2026 · Resurrection ]`
+[![CI](https://github.com/KevStatic/Screech/actions/workflows/ci.yml/badge.svg)](https://github.com/KevStatic/Screech/actions/workflows/ci.yml) `[ MIT ]` `[ TypeScript ]` `[ React + Vite ]` `[ ggwave / WASM ]` `[ Kiroween 2026 · Resurrection ]`
 
 </div>
 

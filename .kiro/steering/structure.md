@@ -2,15 +2,27 @@
 
 - `packages/core/`: TypeScript library (`src/`, `tests/`), tested with Vitest + fast-check
   - `src/frame.ts`: frame layout (header and fields)
-  - `src/*-body.ts` (`text`, `url`, `wifi`) and `body.ts`: payload body encoders/decoders per type
+  - `src/*-body.ts` (`text`, `url`, `wifi`, `checkin`) and `body.ts`: payload body encoders/decoders per type
   - `src/codec.ts`: encode/decode of messages, including multipart
+  - `src/seal.ts` (sealed mode encryption) and `src/sender-state.ts`: built and tested, but sealed mode is not used by the app
+  - Séance and hunt modules: `checkin-log`, `rolling-code`, `attendee-name`, `csv`, `hunt-clue`
   - Supporting modules: `constants`, `guards`, `prefix-table`, `result`, `types`, `utf8`, `index` (public exports)
-  - Upcoming: `seal` (sealed mode encryption) and `sender-state`
 - `apps/web/`: React + Vite app (`src/`)
-- `apps/checkin-api/`: placeholder, README only
+  - `src/audio/`: ggwave engine, mic capture, transmit, haunting-sound player, wake lock
+  - `src/logic/`: pure app logic (flow reducer, receive pipeline, byte budget, haunt sounds and rules)
+  - `src/ui/`: `screens/`, `components/`, `hooks/`; `src/styles/`: CSS (tokens, screens, motion, hunt, seance)
+  - Ghost Hunt (party mode): `logic/hunt-*`, `beacon-*`, `riddle-packs`, `qr-*`; screens `HuntSetup`, `Beacon`, `BeaconError`, `HuntReveal`, `HuntComplete`; hooks `useBeacon`
+  - Séance (presence check-in): `logic/seance-storage`, `screech-machine`, `screech-schedule`, `candle-split`, `checkin-client`, `checkin-route`, `device-id`, `host-clock`; screens `Join`, `SeanceHost`, `Lit`; hooks `useJoin`, `useSeanceHost`
+  - `scripts/check-no-audio.mjs`: fails the build if `dist` contains audio files
+- `apps/checkin-api/`: Séance check-in API on Netlify Functions
+  - `netlify/functions/`: one thin entry file per endpoint (`seance-create`, `-checkin`, `-host`, `-public`, `-end`, `-cleanup`)
+  - `src/`: the handlers and shared code (`http`, `seance`, `seance-store`)
+  - Storage: Netlify Blobs with strong consistency
 - `apps/spike/`: throwaway ggwave sound test, not part of the product
+- `netlify.toml`: build, functions and `netlify dev` settings
+- `.github/workflows/ci.yml`: CI (install, build, tests, typechecks, no-audio check)
 - `.kiro/`: Kiro configuration
-  - `steering/`: `product.md`, `tech.md`, `structure.md`, and `log.md` (manual steering, run with `/log` to update `KIRO_LOG.md`)
-  - `specs/`: feature specs (currently `screech-protocol`)
-  - `hooks/`: automation hooks (currently `run-core-tests-on-save.json`)
+  - `steering/`: `product.md`, `tech.md`, `structure.md`, `ui-theme.md`, and `log.md` (manual steering, run with `/log` to update `KIRO_LOG.md`)
+  - `specs/`: five feature specs: `screech-protocol`, `spirit-box-app`, `haunting-sounds`, `ghost-hunt`, `seance`
+  - `hooks/`: `run-core-tests-on-save.json` runs the `packages/core` tests when a `.ts` file in its `src` or `tests` is saved
 - `KIRO_LOG.md`: dated log of work done with Kiro

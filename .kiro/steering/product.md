@@ -9,6 +9,10 @@ Entered in Kiroween 2026, Resurrection category. Payloads must stay under ~100 b
 The UI is a haunted 1980s CRT radio, and every spooky effect must do a real job.
 
 Users: event hosts, teachers, meetup organisers and their attendees.
-Core features: send/receive (text, link, Wi-Fi, contact), broadcast room,
-presence check-in, sealed (encrypted) mode.
+Core features:
+- Speak and Listen: send and receive text, links, Wi-Fi and contact cards.
+- Ghost Hunt: party mode.
+- Séance: presence check-in.
+- Possession: solo game (in progress).
+Sealed (encrypted) mode exists in packages/core but is not in the app.
 Out of scope: files or images, native mobile apps, a custom modem.
