@@ -27,6 +27,7 @@ import {
   possessionReducer,
 } from '../../logic/possession-game';
 import type { PossessionEvent, PossessionGameState } from '../../logic/possession-game';
+import { possessionPlayAddress } from '../../logic/landing';
 import { LEVEL_SETTINGS } from '../../logic/possession-levels';
 import type { Level, LevelSettings, Tier } from '../../logic/possession-levels';
 import { answerMatches, candidatesForName, candidatesForRiddle } from '../../logic/possession-match';
@@ -66,6 +67,10 @@ export const FINAL_WAIT_MS = 30_000;
 export const ECHO_GUARD_MS = 500;
 /** Decode_Pause length, at least as long as every reaction sound (Requirement 14.2). */
 export const DECODE_PAUSE_MS = 2000;
+/** After a lost round: how long the answer and the penalty stay as the big status. */
+export const LOST_REVEAL_MS = 6000;
+/** After a lost round: how long "IT CHOOSES ANOTHER RIDDLE." shows before the replacement screeches. */
+export const LOST_CHOOSING_MS = 2000;
 /** How long the wrong-type note stays on the table. */
 export const NOTE_MS = 5000;
 /** Wait before a screech that could not start is tried again. */
@@ -110,7 +115,7 @@ export interface PossessionStartView {
   readonly level: Level;
   readonly levels: readonly Level[];
   readonly selectLevel: (level: Level) => void;
-  /** `origin + pathname`, no query and no fragment. */
+  /** `origin + pathname + ?play=possession`: the address the phone QR opens. */
   readonly siteAddress: string;
   /** True when a phone cannot open the Site_Address. */
   readonly loopback: boolean;
@@ -151,8 +156,12 @@ export interface PossessionTableView {
   readonly feedbackActive: boolean;
   /** The mic analyser while the microphone is open, for the spectrogram and K-II meter. */
   readonly live: PossessionLive | null;
-  /** Capitals, after a lost round. Never the riddle text. */
+  /** Capitals, after a lost round. Never the riddle text. Shown for LOST_REVEAL_MS. */
   readonly lostAnswer: string | null;
+  /** True for LOST_CHOOSING_MS after the lost answer, before the replacement screeches. */
+  readonly choosing: boolean;
+  /** True while this seal's riddle is a replacement for a lost one. */
+  readonly newRiddle: boolean;
   readonly note: string | null;
   /** Plain message when the microphone stopped, with a tap to restart. */
   readonly micLost: string | null;
@@ -299,6 +308,9 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
   const feedbackTokenRef = useRef(0);
   const [live, setLive] = useState<PossessionLive | null>(null);
   const [lostAnswer, setLostAnswer] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  /** Seal count at which a replacement riddle is on the table, or null. */
+  const [replacedAtSeals, setReplacedAtSeals] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [micLost, setMicLost] = useState<string | null>(null);
   const [tableError, setTableError] = useState<string | null>(null);
@@ -391,6 +403,7 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     capture?.stop();
     setLive(null);
     setFeedbackActive(false);
+    setChoosing(false);
     screechingRef.current = false;
     micOpenRef.current = false;
     pauseCountRef.current = 0;
@@ -509,9 +522,30 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
         setLostAnswer(before.phase.round.riddle.primaryAnswer.toUpperCase());
       }
       setFeedback('lost');
-      reaction('whisper', chooseReplacement); // possession growth
+      setReplacedAtSeals(after.seals);
+      // Decoding stays paused while the answer is read, then while the demon chooses.
+      const run = runRef.current;
+      pauseCountRef.current += 1;
+      pushQuiet(); // not quiet during the pause, so the whisper gets through
+      const ctx = deps.currentContext();
+      if (deps.soundOn() && ctx !== null && ctx.state === 'running') {
+        deps.hauntPlayer.play('whisper'); // possession growth
+      }
+      later(() => {
+        if (run !== runRef.current) return;
+        setLostAnswer(null);
+        setChoosing(true);
+        later(() => {
+          if (run !== runRef.current) return;
+          setChoosing(false);
+          pauseCountRef.current = Math.max(0, pauseCountRef.current - 1);
+          pushQuiet();
+          chooseReplacement();
+          tickRef.current(); // the replacement screeches now
+        }, LOST_CHOOSING_MS);
+      }, LOST_REVEAL_MS);
     },
-    [chooseReplacement, finish, reaction],
+    [chooseReplacement, deps, finish, later, pushQuiet],
   );
 
   // ---- Screech ----
@@ -711,6 +745,8 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     setFeedback('none');
     setFeedbackActive(false);
     setLostAnswer(null);
+    setChoosing(false);
+    setReplacedAtSeals(null);
     setNote(null);
     setMicLost(null);
     setTableError(null);
@@ -955,7 +991,7 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     level,
     levels: LEVELS,
     selectLevel,
-    siteAddress: `${pickedLocation.origin}${pickedLocation.pathname}`,
+    siteAddress: possessionPlayAddress(pickedLocation.origin, pickedLocation.pathname),
     loopback: isLoopbackHost(pickedLocation.hostname),
     starting,
     error: startError,
@@ -980,6 +1016,8 @@ export function usePossession(injected?: Partial<PossessionDeps>): PossessionApi
     feedbackActive,
     live,
     lostAnswer,
+    choosing,
+    newRiddle: replacedAtSeals !== null && replacedAtSeals === game.seals,
     note,
     micLost,
     error: tableError,

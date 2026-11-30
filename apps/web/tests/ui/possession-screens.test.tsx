@@ -72,6 +72,8 @@ function tableView(over: Partial<PossessionTableView> = {}): PossessionTableView
     feedbackActive: false,
     live: null,
     lostAnswer: null,
+    choosing: false,
+    newRiddle: false,
     note: null,
     micLost: null,
     error: null,
@@ -176,17 +178,27 @@ describe('PossessionTable', () => {
     expect(screen.getByTestId('possession-speaker').textContent).toBe('IT LISTENS');
   });
 
-  it('puts the laugh line, hint, lost answer and penalty inside the live region', () => {
+  it('puts the laugh line and hint inside the live region', () => {
     render(
       createElement(PossessionTable, {
-        table: tableView({ feedback: 'laugh', feedbackActive: true, hint: 'C _ _ _ _ _', lostAnswer: 'CANDLE', namePhase: true }),
+        table: tableView({ feedback: 'laugh', feedbackActive: true, hint: 'C _ _ _ _ _', namePhase: true }),
       }),
     );
     const live = screen.getByTestId('possession-live');
     expect(within(live).getByText('WRONG. IT LAUGHS.')).toBeTruthy();
     expect(within(live).getByTestId('possession-hint').textContent).toContain('C _ _ _ _ _');
-    expect(within(live).getByText('IT WAS CANDLE.')).toBeTruthy();
+  });
+  it('after a lost round, the answer and the penalty are the big status, then the demon chooses', () => {
+    const { rerender } = render(
+      createElement(PossessionTable, { table: tableView({ feedback: 'lost', lostAnswer: 'CANDLE', newRiddle: true }) }),
+    );
+    const live = screen.getByTestId('possession-live');
+    expect(screen.getByTestId('possession-speaker').textContent).toBe('IT WAS CANDLE.');
     expect(within(live).getByText('30 seconds added')).toBeTruthy();
+    expect(screen.getByTestId('possession-round').textContent).toBe('Riddle 1 of 3 \u00b7 new riddle');
+    rerender(createElement(PossessionTable, { table: tableView({ feedback: 'lost', choosing: true, newRiddle: true }) }));
+    expect(screen.getByTestId('possession-speaker').textContent).toBe('IT CHOOSES ANOTHER RIDDLE.');
+    expect(screen.queryByText('30 seconds added')).toBeNull();
   });
 
   it('shows SPEAK MY NAME as the big status in the name phase and hides the riddle line', () => {

@@ -27,13 +27,15 @@ export interface QuietInputs {
 /**
  * Quiet while listening, sending, capturing or playing a transmission, or
  * while a hunt beacon plays. The hunt-setup, hunt-reveal and hunt-complete
- * screens are not quiet on their own. A Possession decode pause overrides all of it.
+ * screens are not quiet on their own. The Possession player screen is always quiet.
+ * A Possession decode pause overrides all of it.
  */
 export function quietState(i: QuietInputs): boolean {
   if (i.decodePaused) return false;
   return (
     i.screen === 'listen' ||
     i.screen === 'screeching' ||
+    i.screen === 'possession-player' ||
     i.captureActive ||
     i.playbackRunning ||
     (i.beaconActive ?? false)

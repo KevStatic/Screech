@@ -15,7 +15,8 @@ export type Screen =
   | 'hunt-reveal'
   | 'hunt-complete'
   | 'seance-host'
-  | 'possession';
+  | 'possession'
+  | 'possession-player';
 export type MicStatus =
   | 'unprobed'
   | 'granted'
@@ -65,6 +66,8 @@ export type FlowEvent =
   | { readonly type: 'closeSeanceHost' }
   | { readonly type: 'openPossession' }
   | { readonly type: 'closePossession' }
+  | { readonly type: 'openPossessionPlayer' }
+  | { readonly type: 'closePossessionPlayer' }
   | { readonly type: 'replyFromReveal' }
   | { readonly type: 'huntReceived'; readonly intake: HuntNavIntake }
   | { readonly type: 'huntRevealDone' }
@@ -93,6 +96,12 @@ export const APP_FLOW_STATE: FlowState = INITIAL_FLOW_STATE;
 /** First screen for everyone else: the landing page. */
 export const LANDING_FLOW_STATE: FlowState = { ...INITIAL_FLOW_STATE, screen: 'landing' };
 
+/** First screen for the phone player of Possession (`?play=possession`). */
+export const POSSESSION_PLAYER_FLOW_STATE: FlowState = {
+  ...INITIAL_FLOW_STATE,
+  screen: 'possession-player',
+  huntReturn: 'landing',
+};
 export function canTransmit(state: FlowState): boolean {
   return !state.listening && !state.transmitting;
 }
@@ -249,6 +258,12 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       if (state.screen !== 'possession') return state;
       return { ...state, screen: state.huntReturn, notice: null };
 
+    case 'openPossessionPlayer':
+      if (state.screen !== 'landing') return state;
+      return { ...state, screen: 'possession-player', huntReturn: 'landing', wakePending: false, notice: null };
+    case 'closePossessionPlayer':
+      if (state.screen !== 'possession-player') return state;
+      return { ...state, screen: 'landing', notice: null };
     case 'replyFromReveal':
       if (state.screen !== 'reveal') return state;
       return { ...state, screen: 'speak', listening: false, received: null, notice: null };

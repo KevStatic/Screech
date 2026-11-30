@@ -5,7 +5,7 @@ import {
   INITIAL_FLOW_STATE,
   flowReducer,
 } from '../../src/logic/flow';
-import { appAddress, hasAppFlag, isLaptopWidth, startFlowState } from '../../src/logic/landing';
+import { appAddress, hasAppFlag, isLaptopWidth, possessionPlayAddress, startFlowState } from '../../src/logic/landing';
 
 describe('start routing', () => {
   it('opens the landing page on a plain address', () => {
@@ -74,5 +74,21 @@ describe('landing in the flow reducer', () => {
     expect(flowReducer(landing, { type: 'back', target: 'speak' })).toBe(landing);
     expect(flowReducer(landing, { type: 'startTransmit' })).toBe(landing);
     expect(flowReducer(landing, { type: 'micResult', status: 'granted' })).toBe(landing);
+  });
+});
+describe('Possession player route', () => {
+  it('?play=possession opens the player screen, even with ?app', () => {
+    expect(startFlowState('?play=possession').screen).toBe('possession-player');
+    expect(startFlowState('?app&play=possession').screen).toBe('possession-player');
+    expect(startFlowState('?play=other').screen).toBe('landing');
+  });
+  it('builds the QR address', () => {
+    expect(possessionPlayAddress('https://screech.example', '/')).toBe('https://screech.example/?play=possession');
+  });
+  it('opens from the landing page only and closes back to it', () => {
+    const open = flowReducer(LANDING_FLOW_STATE, { type: 'openPossessionPlayer' });
+    expect(open.screen).toBe('possession-player');
+    expect(flowReducer(open, { type: 'closePossessionPlayer' }).screen).toBe('landing');
+    expect(flowReducer(INITIAL_FLOW_STATE, { type: 'openPossessionPlayer' })).toBe(INITIAL_FLOW_STATE);
   });
 });

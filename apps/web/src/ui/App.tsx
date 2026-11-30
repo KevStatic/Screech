@@ -16,6 +16,7 @@ import HuntSetup from './screens/HuntSetup';
 import Landing from './screens/Landing';
 import Listen from './screens/Listen';
 import Possession from './screens/possession/Possession';
+import PossessionPlayer from './screens/possession/PossessionPlayer';
 import Reveal from './screens/Reveal';
 import Screeching from './screens/Screeching';
 import Sealed from './screens/Sealed';
@@ -128,5 +129,7 @@ export default function App(): ReactElement {
       return <SeanceHost onLeave={() => flow.dispatch({ type: 'closeSeanceHost' })} />;
     case 'possession':
       return <Possession onLeave={() => flow.dispatch({ type: 'closePossession' })} />;
+    case 'possession-player':
+      return <PossessionPlayer onLeave={() => flow.dispatch({ type: 'closePossessionPlayer' })} />;
   }
 }

@@ -23,6 +23,9 @@ export const LABEL_ENTER = 'ENTER THE BOX';
 export const LABEL_SAMPLE = 'No second device? Hear a sample screech';
 export const LABEL_OPEN_ON_PHONE = 'Open Screech on your phone';
 export const LABEL_LAPTOP_TOO = 'Open this page on a laptop too';
+export const LABEL_WHICH_DEVICE = 'Which device is this?';
+export const LABEL_DEVICE_LAPTOP = 'The possessed laptop';
+export const LABEL_DEVICE_PHONE = "The player's phone";
 export const MSG_SAMPLE_AUDIO = 'Audio could not start. Tap to try again.';
 
 export interface LandingProps {
@@ -101,6 +104,7 @@ export default function Landing({ flow, audio, address }: LandingProps): ReactEl
   const phoneLink = appAddress(address ?? currentHref());
   const [demo, setDemo] = useState<DemoStatus>({ kind: 'idle' });
   const [decoded, setDecoded] = useState('');
+  const [askDevice, setAskDevice] = useState(false);
   const spelling = useSpelling(decoded);
   const mounted = useRef(true);
   const playback = useRef<PlaybackHandle | null>(null);
@@ -164,7 +168,7 @@ export default function Landing({ flow, audio, address }: LandingProps): ReactEl
     <CrtFrame>
       <main className="landing" aria-labelledby="landing-title">
         <div className="row">
-          <span className="label grow">Screen: Landing</span>
+          <span className="grow" aria-hidden="true" />
           <ToggleCluster />
         </div>
 
@@ -253,15 +257,40 @@ export default function Landing({ flow, audio, address }: LandingProps): ReactEl
               <span className="landing-card-title">{MODES[0]?.title}</span>
               <span className="landing-card-line">{MODES[0]?.line}</span>
             </button>
-            <button
-              type="button"
-              className="landing-card hit"
-              data-testid="mode-possession"
-              onClick={() => dispatch({ type: 'openPossession' })}
-            >
-              <span className="landing-card-title">{MODES[1]?.title}</span>
-              <span className="landing-card-line">{MODES[1]?.line}</span>
-            </button>
+            {askDevice && !laptop ? (
+              <div className="landing-card landing-device" role="group" aria-labelledby="device-title" data-testid="possession-device">
+                <span className="landing-card-title">{MODES[1]?.title}</span>
+                <span id="device-title" className="landing-card-line">
+                  {LABEL_WHICH_DEVICE}
+                </span>
+                <button
+                  type="button"
+                  className="btn hit"
+                  data-testid="possession-device-laptop"
+                  onClick={() => dispatch({ type: 'openPossession' })}
+                >
+                  {LABEL_DEVICE_LAPTOP}
+                </button>
+                <button
+                  type="button"
+                  className="btn hit"
+                  data-testid="possession-device-phone"
+                  onClick={() => dispatch({ type: 'openPossessionPlayer' })}
+                >
+                  {LABEL_DEVICE_PHONE}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="landing-card hit"
+                data-testid="mode-possession"
+                onClick={() => (laptop ? dispatch({ type: 'openPossession' }) : setAskDevice(true))}
+              >
+                <span className="landing-card-title">{MODES[1]?.title}</span>
+                <span className="landing-card-line">{MODES[1]?.line}</span>
+              </button>
+            )}
             <button
               type="button"
               className="landing-card hit"

@@ -12,12 +12,13 @@ export const TEXT_LAUGHS = 'WRONG. IT LAUGHS.';
 export const TEXT_SPEAK_NAME = 'SPEAK MY NAME';
 export const TEXT_SEAL_BREAKS = 'A SEAL BREAKS.';
 export const TEXT_PENALTY = '30 seconds added';
+export const TEXT_CHOOSING = 'IT CHOOSES ANOTHER RIDDLE.';
 export const LABEL_LEAVE = 'Leave';
 export const LABEL_LISTEN_AGAIN = 'Tap to listen again';
 
 /** Round line, for example "Riddle 2 of 3". */
-export function roundLine(roundNumber: number): string {
-  return `Riddle ${roundNumber} of 3`;
+export function roundLine(roundNumber: number, newRiddle = false): string {
+  return `Riddle ${roundNumber} of 3${newRiddle ? ' \u00b7 new riddle' : ''}`;
 }
 
 /** Meter text, for example "Possession 1 of 3". */
@@ -41,6 +42,8 @@ export interface PossessionTableProps {
 
 /** The big status and the effect class that goes with it. Feedback wins during the Decode_Pause. */
 export function bigStatus(table: PossessionTableView): { text: string; kind: string } {
+  if (table.lostAnswer !== null) return { text: lostAnswerLine(table.lostAnswer), kind: 'is-lost' };
+  if (table.choosing) return { text: TEXT_CHOOSING, kind: 'is-choosing' };
   if (table.feedbackActive && table.feedback === 'sealed') return { text: TEXT_SEAL_BREAKS, kind: 'is-seal' };
   if (table.feedbackActive && table.feedback === 'laugh') return { text: TEXT_LAUGHS, kind: 'is-laugh' };
   if (table.namePhase) return { text: TEXT_SPEAK_NAME, kind: 'is-name' };
@@ -109,7 +112,7 @@ export default function PossessionTable({ table }: PossessionTableProps): ReactE
             </p>
             {showRound ? (
               <p className="possession-round" data-testid="possession-round">
-                {roundLine(table.roundNumber)}
+                {roundLine(table.roundNumber, table.newRiddle)}
               </p>
             ) : null}
             {showCountdown && table.countdownSeconds !== null && table.countdownKind !== null ? (
@@ -117,15 +120,10 @@ export default function PossessionTable({ table }: PossessionTableProps): ReactE
                 {countdownText(table.countdownKind, table.countdownSeconds)}
               </p>
             ) : null}
-            {showLost && table.lostAnswer !== null ? (
-              <>
-                <p className="possession-lost" data-testid="possession-lost">
-                  {lostAnswerLine(table.lostAnswer)}
-                </p>
-                <p className="possession-penalty" data-testid="possession-penalty">
-                  {TEXT_PENALTY}
-                </p>
-              </>
+            {showLost ? (
+              <p className="possession-penalty" data-testid="possession-penalty">
+                {TEXT_PENALTY}
+              </p>
             ) : null}
             {table.hint !== null ? (
               <p className="possession-hint" data-testid="possession-hint">

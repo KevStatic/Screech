@@ -4,6 +4,8 @@ import { encode } from '@screech/core';
 import {
   AUDIO_STOPPED_MESSAGE,
   DECODE_PAUSE_MS,
+  LOST_CHOOSING_MS,
+  LOST_REVEAL_MS,
   MIC_LOST_MESSAGE,
   NAME_PACKET_TEXT,
   WRONG_TYPE_NOTE,
@@ -282,6 +284,42 @@ describe('usePossession', () => {
       expect(result.current.table.lostAnswer).toBe(RIDDLES[0]!.primaryAnswer.toUpperCase());
     });
 
+    it('after a lost round: 6 s answer, 2 s "chooses", then the replacement screeches (decoding paused)', async () => {
+      const { result } = setup();
+      await begin(result);
+      const limit = LEVEL_SETTINGS[LEVEL].screechLimit;
+      for (let i = 0; i < limit; i += 1) {
+        await endScreech(i);
+        if (i < limit - 1) await advance(20_000);
+      }
+      // Step in tick-sized slices so the loss moment is known to within 250 ms.
+      for (let t = 0; t < 40_000 && result.current.table.lostAnswer === null; t += 250) await advance(250);
+      expect(result.current.table.lostAnswer).not.toBeNull();
+      expect(result.current.table.newRiddle).toBe(true);
+      expect(result.current.table.roundNumber).toBe(1);
+      expect(result.current.table.countdownSeconds).toBeNull();
+      hear(h, textBytes(RIDDLES[0]!.primaryAnswer)); // paused: dropped
+      await advance(LOST_REVEAL_MS - 500);
+      expect(result.current.table.lostAnswer).not.toBeNull();
+      expect(result.current.table.choosing).toBe(false);
+      expect(h.plays).toHaveLength(limit);
+      await advance(600);
+      expect(result.current.table.lostAnswer).toBeNull();
+      expect(result.current.table.choosing).toBe(true);
+      expect(h.plays).toHaveLength(limit);
+      await advance(LOST_CHOOSING_MS - 600);
+      expect(h.plays).toHaveLength(limit);
+      await advance(700);
+      expect(result.current.table.choosing).toBe(false);
+      expect(h.plays).toHaveLength(limit + 1);
+      expect(result.current.table.seals).toBe(0);
+      expect(result.current.table.newRiddle).toBe(true);
+      // The countdown starts only after the replacement screech ends.
+      expect(result.current.table.countdownSeconds).toBeNull();
+      act(() => h.plays[limit]!.finish('ended'));
+      await advance(0);
+      expect(result.current.table.countdownKind).toBe('repeat');
+    });
     it('shows the plain message and retries later when the audio stopped', async () => {
       const { result } = setup();
       h.ctx.state = 'suspended';

@@ -140,6 +140,16 @@
   color: var(--green-2);
   text-shadow: none;
 }
+.possession-speaker.is-lost {
+  font-size: 36px;
+  color: var(--blood-2);
+  text-shadow: none;
+}
+.possession-speaker.is-choosing {
+  font-size: 32px;
+  color: var(--green-2);
+  text-shadow: none;
+}
 .possession-speaker.is-laugh {
   color: var(--blood-2);
   text-shadow: 0 0 8px rgba(255, 59, 59, 0.5);
@@ -538,4 +548,57 @@
     justify-content: center;
     gap: 24px;
   }
+}
+/* ---- Player (phone): join, listen, board, answer ---- */
+.possession-player {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  gap: var(--gap);
+}
+.possession-player-title {
+  margin: 0;
+  font-size: 40px;
+  text-align: center;
+}
+.possession-player-join {
+  margin-top: auto;
+}
+.possession-player-join-btn {
+  min-height: 64px;
+  font-size: 28px;
+  letter-spacing: 4px;
+}
+.possession-player-status {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 32px;
+  letter-spacing: 3px;
+  text-align: center;
+  color: var(--green-2);
+}
+.possession-player-meter {
+  min-height: 48px;
+}
+.possession-player-board,
+.possession-player-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.possession-player-said-list {
+  margin: 0;
+  padding-left: 1.5em;
+  font-family: var(--font-note);
+  font-size: var(--fs-small);
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+.landing-device {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.landing-device .btn {
+  min-height: var(--hit);
 }

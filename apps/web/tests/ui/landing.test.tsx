@@ -121,7 +121,7 @@ afterEach(() => {
 describe('start routing in App', () => {
   it('shows the landing page on load', () => {
     render(<App />);
-    expect(screenLabel('Landing')).toBeTruthy();
+    expect(screen.getByTestId('landing-enter')).toBeTruthy();
     expect(screen.getByText('The dial-up modem, back from the dead.')).toBeTruthy();
     expect(screen.queryByText('Screen: Awaken')).toBeNull();
   });
@@ -129,13 +129,13 @@ describe('start routing in App', () => {
     window.history.replaceState(null, '', '/?app');
     render(<App />);
     expect(screenLabel('Awaken')).toBeTruthy();
-    expect(screen.queryByText('Screen: Landing')).toBeNull();
+    expect(screen.queryByTestId('landing-enter')).toBeNull();
   });
   it('a #hunt= setup link opens the Beacon directly', () => {
     window.history.replaceState(null, '', '/#hunt=ABCDEF');
     render(<App />);
     expect(screenLabel('Beacon')).toBeTruthy();
-    expect(screen.queryByText('Screen: Landing')).toBeNull();
+    expect(screen.queryByTestId('landing-enter')).toBeNull();
   });
   it('ENTER THE BOX opens Awaken', async () => {
     render(<App />);
@@ -175,7 +175,7 @@ describe('mode cards', () => {
     await tap('mode-possession');
     expect(screenLabel('Possession')).toBeTruthy();
     await tap('possession-back');
-    expect(screenLabel('Landing')).toBeTruthy();
+    expect(screen.getByTestId('landing-enter')).toBeTruthy();
   });
   it('Séance opens the Séance host screen', async () => {
     render(<App />);
@@ -187,7 +187,7 @@ describe('mode cards', () => {
     await tap('mode-hunt');
     expect(screenLabel('Ghost Hunt')).toBeTruthy();
     await tap('hunt-back');
-    expect(screenLabel('Landing')).toBeTruthy();
+    expect(screen.getByTestId('landing-enter')).toBeTruthy();
   });
   it('each card shows its title and one line', () => {
     render(<App />);
