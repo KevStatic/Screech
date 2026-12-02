@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react';
 import CrtFrame from '../../components/CrtFrame';
 import ExorciseToggle from '../../components/ExorciseToggle';
@@ -39,6 +40,12 @@ export default function PossessionPlayer({ onLeave, deps }: PossessionPlayerProp
   const { reduced } = useMotion();
   const spelling = useSpelling(player.board ?? '');
   const hold = useHold({ disabled: !player.canSend, onFired: () => player.send() });
+  const answerRef = useRef<HTMLDivElement>(null);
+  const hasRiddle = player.board !== null;
+  // A new riddle brings the answer field and key into view. No focus, so the keyboard stays down.
+  useEffect(() => {
+    if (player.board !== null) answerRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [player.board]);
   const joined = player.status === 'listening' || player.status === 'sending';
   const joining = player.status === 'joining';
   const lost = player.status === 'lost';
@@ -55,7 +62,7 @@ export default function PossessionPlayer({ onLeave, deps }: PossessionPlayerProp
   return (
     <CrtFrame>
       <main
-        className="screen possession-player"
+        className={`screen possession-player${hasRiddle ? ' has-riddle' : ''}`}
         aria-labelledby="possession-player-title"
         data-motion={reduced ? 'off' : 'on'}
       >
@@ -148,7 +155,7 @@ export default function PossessionPlayer({ onLeave, deps }: PossessionPlayerProp
             ) : null}
 
             {player.board !== null ? (
-              <div className="col possession-player-answer">
+              <div className="col possession-player-answer" ref={answerRef}>
                 <label htmlFor="player-answer" className="label">
                   Your answer
                 </label>

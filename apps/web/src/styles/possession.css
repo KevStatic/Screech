@@ -602,3 +602,27 @@
 .landing-device .btn {
   min-height: var(--hit);
 }
+/* Riddle showing: the board shrinks to about 60% so the answer field and SCREECH key
+   stay on screen at 390 x 844. The "The demon said" list sits after the key. */
+.possession-player.has-riddle .ouija-board {
+  max-width: 210px;
+}
+.possession-player.has-riddle .ouija-letter {
+  font-size: 14px;
+}
+.possession-player.has-riddle .ouija-word {
+  font-size: 15px;
+}
+.possession-player.has-riddle .ouija-bye {
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.possession-player.has-riddle .ouija-spelled {
+  font-size: 32px;
+}
+.possession-player.has-riddle .possession-player-meter {
+  min-height: 32px;
+}
+.possession-player-answer {
+  scroll-margin-bottom: var(--pad);
+}
