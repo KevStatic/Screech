@@ -43,10 +43,12 @@ export default function CandleCircle({
   const lit = candles.slice(0, CANDLE_CAPACITY);
   const slots = circleSlots(lit.length);
   const pitch = (2 * Math.PI * RADIUS_PCT) / slots;
+  // Neighbours at the sides of the ring sit about one pitch apart vertically, so the
+  // whole candle (flame, wax and name) is kept shorter than that and never overlaps.
   const style = {
-    '--candle-w': `${Math.min(9, pitch * 0.55).toFixed(2)}cqw`,
+    '--candle-w': `${Math.min(6, pitch * 0.25).toFixed(2)}cqw`,
     '--candle-label-w': `${Math.min(18, pitch * 1.7).toFixed(2)}cqw`,
-    '--candle-label-fs': `${Math.max(2.2, Math.min(5.2, pitch * 0.9)).toFixed(2)}cqw`,
+    '--candle-label-fs': `${Math.max(2.2, Math.min(4, pitch * 0.18)).toFixed(2)}cqw`,
   } as CSSProperties;
 
   const items: ReactElement[] = [];
