@@ -11,7 +11,7 @@ export const MSG_KEEP_OPEN =
   'Keep this tab open. If you close it, you lose control of the séance and cannot end it.';
 export const LABEL_START = 'Start the séance';
 export const LABEL_STARTING = 'Opening...';
-export const LABEL_DOWNLOAD = 'Download attendance (CSV)';
+export const LABEL_DOWNLOAD = 'Download CSV';
 export const TEXT_ENDED = 'The séance has ended';
 export const TEXT_SCREECHING = 'SCREECHING';
 export const LABEL_CLOSE_CIRCLE = 'CLOSE THE CIRCLE';
